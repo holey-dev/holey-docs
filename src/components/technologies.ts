@@ -1,6 +1,9 @@
 // Line icons drawn for this site: one visual language, no brand marks.
 const svg = (body: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+import { agentIcons } from './brand-icons'
+
+const agent = (id: string) => agentIcons.find((one) => one.id === id)!
 // The official logos, from the Simple Icons set (simpleicons.org, CC0).
 const brand = (color: string, path: string) =>
   `<svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true"><path d="${path}"/></svg>`
@@ -217,8 +220,8 @@ def refund(order) = todo "calculate the refund for a returned order"`,
   {
     id: 'claude',
     cluster: 'conversations',
-    x: 24,
-    y: 88,
+    x: 20,
+    y: 81,
     name: 'Claude Code',
     detail: 'plugin',
     state: '',
@@ -244,5 +247,93 @@ Open
 
 Recently closed
 ✓ Tune the extractor`,
+  },
+  {
+    id: 'vscode',
+    cluster: 'conversations',
+    x: 58,
+    y: 84,
+    name: 'VS Code',
+    detail: 'extension',
+    state: '',
+    icon: brand(agent('vscode').color, agent('vscode').path),
+    lang: 'text',
+    file: 'Holey view',
+    install: 'code --install-extension holey-vscode-0.1.0.vsix',
+    href: '/agents/vscode/',
+    cta: 'Holes in conversations',
+    code: `1 needs you · 3 open
+
+NEEDS YOU
+◆ SQLite or JSON for storage?  decision
+  store.ts needs one format before the migration.
+  "Pick SQLite or JSON before we go on."
+  Filled when: a format is chosen
+  Decide now: ( SQLite ) ( JSON )
+  ( help me decide ) ( done ) ( dismiss )
+
+OPEN
+○ Add retries to the upload  task
+◌ Write the migration script  task`,
+  },
+  {
+    id: 'codex',
+    cluster: 'conversations',
+    x: 14,
+    y: 94,
+    name: 'Codex',
+    detail: 'hook + skill',
+    state: '',
+    icon: brand(agent('codex').color, agent('codex').path),
+    lang: 'text',
+    file: 'Codex',
+    install: 'git clone …/holey-codex ~/.codex/holey',
+    href: '/agents/codex/',
+    cta: 'Holes in conversations',
+    code: `> what is still open?
+
+Holey  1 needs you · 3 open
+
+Needs you
+◆  1  SQLite or JSON for storage?  (decision)
+
+Open
+○  2  Add retries to the upload  (task)
+◌  3  Write the migration script  (task)
+
+> for 1, take JSON
+
+I've decided: JSON
+That settles: SQLite or JSON for storage?`,
+  },
+  {
+    id: 'gemini',
+    cluster: 'conversations',
+    x: 45,
+    y: 95,
+    name: 'Gemini CLI',
+    detail: 'extension',
+    state: '',
+    icon: brand(agent('gemini').color, agent('gemini').path),
+    lang: 'text',
+    file: 'Gemini CLI',
+    install: 'gemini extensions link ./holey-gemini',
+    href: '/agents/gemini/',
+    cta: 'Holes in conversations',
+    code: `> /holes
+
+Holey  1 needs you · 3 open
+
+Needs you
+◆  1  SQLite or JSON for storage?  (decision)
+
+Open
+○  2  Add retries to the upload  (task)
+◌  3  Write the migration script  (task)
+
+> /holes:fill 2
+
+Please do this: Add retries to the upload
+Done when: a failed upload is tried again`,
   },
 ]

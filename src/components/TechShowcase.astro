@@ -47,7 +47,6 @@ const rendered = await Promise.all(
           id={`tech-panel-${tech.id}`}
           aria-labelledby={`tech-tab-${tech.id}`}
           hidden={i !== 0}
-          data-long={tech.long ? 'true' : 'false'}
         >
           <header>
             <span class="tk-file">{tech.file}</span>
@@ -55,12 +54,6 @@ const rendered = await Promise.all(
           </header>
           <div class="tk-code holey-code" set:html={tech.html} />
           <footer>
-            {tech.long && (
-              <button type="button" class="tk-more" aria-expanded="false">
-                <span data-more>Show more</span>
-                <span data-less hidden>Show less</span>
-              </button>
-            )}
             <a href={tech.href}>{tech.cta} <span aria-hidden="true">→</span></a>
           </footer>
         </section>
@@ -94,16 +87,6 @@ const rendered = await Promise.all(
             if (!step) return
             event.preventDefault()
             select((i + step + tabs.length) % tabs.length, true)
-          })
-        })
-
-        root.querySelectorAll('.tk-more').forEach((button) => {
-          button.addEventListener('click', () => {
-            const panel = button.closest('.tk-panel')
-            const open = panel.classList.toggle('open')
-            button.setAttribute('aria-expanded', String(open))
-            button.querySelector('[data-more]').hidden = open
-            button.querySelector('[data-less]').hidden = !open
           })
         })
       })
@@ -210,27 +193,8 @@ const rendered = await Promise.all(
   }
   .tk-install::before { content: '$ '; opacity: 0.6; }
 
-  .tk-code { position: relative; }
-  .tk-panel[data-long='true']:not(.open) .tk-code { max-height: 21.5rem; overflow: hidden; }
-  .tk-panel[data-long='true']:not(.open) .tk-code::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 4.5rem;
-    background: linear-gradient(to bottom, transparent, var(--holey-surface));
-    pointer-events: none;
-  }
-
-  .tk-more {
-    font: inherit;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    border: 1px solid var(--holey-line-strong);
-    background: transparent;
-    color: var(--holey-ink);
-    cursor: pointer;
-  }
-  .tk-more:hover { border-color: var(--holey-rose); }
+  /* The panel keeps its height; longer examples scroll inside it. */
+  .tk-code { max-height: 21.5rem; overflow: auto; scrollbar-width: thin; }
   .tk-panel footer a { margin-inline-start: auto; color: var(--holey-ink); font-weight: 500; text-decoration: none; }
   .tk-panel footer a:hover { color: var(--holey-rose-text); }
 </style>
