@@ -86,15 +86,14 @@
 }
 
 :root[data-theme='light'] {
-  /* Trial: the pale pink of the rose palette (#f8d9de) as the paper, at about half strength. */
-  --holey-bg: #fbeef0;
-  --holey-surface: #fffdfd;
-  --holey-raised: #f6e4e7;
+  --holey-bg: #f7f6f3;
+  --holey-surface: #ffffff;
+  --holey-raised: #f1efeb;
   --holey-ink: #1b1a18;
   --holey-muted: #6f6b65;
   --holey-faint: #a19d96;
-  --holey-line: #f0dadd;
-  --holey-line-strong: #e3c6cb;
+  --holey-line: #e6e3dd;
+  --holey-line-strong: #d6d2ca;
 
   --holey-rose: var(--rose-600);
   --holey-rose-text: #9a4f60;
