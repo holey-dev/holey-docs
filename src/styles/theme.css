@@ -415,3 +415,16 @@ starlight-theme-select select { font-size: 0.8125rem; }
 
 /* The leaf is a photograph of dark greens; lift it on the dark ground. */
 :root:not([data-theme='light']) .leaf img, :root:not([data-theme='light']) .wordmark img { filter: brightness(1.45) saturate(1.1); }
+
+/* Small screens: no bar at the top of a page. It fades in, with the name, after scrolling. */
+@media (max-width: 49.999rem) {
+  header.header { background: transparent; border-bottom-color: transparent; backdrop-filter: none; transition: background-color 0.25s, border-color 0.25s; }
+  .holey-header .brand, .holey-header site-search > button { opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  :root[data-scrolled] .holey-header .brand, :root[data-scrolled] .holey-header site-search > button,
+  body[data-mobile-menu-expanded] .holey-header .brand { opacity: 1; pointer-events: auto; }
+  :root[data-scrolled] header.header {
+    background: color-mix(in srgb, var(--holey-bg) 86%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom-color: var(--holey-line);
+  }
+}

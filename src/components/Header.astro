@@ -15,6 +15,10 @@ import Wordmark from './Wordmark.astro'
   // Any element with data-search-open opens the one search dialog.
   if (!window.__holeySearch) {
     window.__holeySearch = true
+    // Small screens: the bar and the name only appear once the page has been scrolled.
+    const mark = () => document.documentElement.toggleAttribute('data-scrolled', scrollY > 24)
+    addEventListener('scroll', mark, { passive: true })
+    mark()
     document.addEventListener('click', (event) => {
       // After this click has finished: the dialog closes on any click that reaches the window.
       if (event.target.closest('[data-search-open]')) setTimeout(() => document.querySelector('site-search button[data-open-modal]')?.click())

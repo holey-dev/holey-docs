@@ -45,7 +45,10 @@ const { label = 'Go deeper', links } = Astro.props
       margin-top: 0 !important;
     }
   }
-  @media (max-width: 71.999rem) {
+  @media (max-width: 49.999rem) {
+    .margin { display: none; }
+  }
+  @media (min-width: 50rem) and (max-width: 71.999rem) {
     .margin { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--holey-line); }
     ul { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.85rem 1.5rem; }
   }
