@@ -1,0 +1,61 @@
+---
+title: 'Tutorial: Rust'
+description: Build a checkout with holes in Rust, step by step, with the output of the real crate.
+sidebar:
+  label: Rust
+  badge: { text: New, variant: tip }
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import { steps } from '../../../tutorials/rust'
+
+Seven steps from a comment to a release. Use **Next**, the dots, or the arrow keys.
+Everything in the *Holes* and *Run* panels is real output of the `holey` crate.
+
+<Tutorial steps={steps} lang="rust" file="src/checkout.rs" />
+
+## Set it up in your project
+
+:::note
+The crate is not on crates.io yet. Until it is, add it from its repository, which is private
+for now.
+:::
+
+```sh
+cargo add holey
+cargo install holey     # the checklist: holey and cargo holey
+```
+
+```rust
+use holey::{hole, hole_async};
+```
+
+## What is different in Rust
+
+- **Rust already has the missing implementation.** `todo!("…")` and `unimplemented!("…")` are
+  part of the language. Holey lists them; it adds the hole that lets the program go on.
+- **The compiler checks the description.** `hole!` only accepts a string literal that is not
+  blank. `hole!(name)` and `hole!("")` do not compile, so the two usage errors
+  (`HOLEY0422`, `HOLEY0404`) cannot reach the checklist.
+- **A stand-in is lazy without a closure.** It is an expression that is evaluated when the
+  hole is reached, so `hole!("…", expensive())` costs nothing until then.
+- **Where a hole is written is known at compile time**, from `file!`, `line!` and `column!`.
+- **Futures need no runtime.** `hole_async!("…", future)` wraps any future and reports when it
+  starts, completes, or is dropped before it completed.
+
+```rust
+use holey::{Config, Mode};
+
+holey::configure(Config {
+    reporters: Some(vec![holey::console_reporter(true)]),
+    mode: Some(Mode::Release),   // default: HOLEY_MODE, else the build profile
+    strict: true,                // reaching any hole panics: for a smoke test
+});
+```
+
+## Not built yet
+
+Interactive holes (`prompt`, `choose`), the Sidecar connector, hole fits and reporting in the
+editor are holes in the Rust port. The checklist writes SARIF
+(`cargo holey --format sarif`) for code scanning in the meantime.

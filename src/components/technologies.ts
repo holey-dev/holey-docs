@@ -1,9 +1,9 @@
 // Line icons drawn for this site: one visual language, no brand marks.
 const svg = (body: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
-import { agentIcons } from './brand-icons'
+import { agentIcons, brandIcons } from './brand-icons'
 
-const agent = (id: string) => agentIcons.find((one) => one.id === id)!
+const agent = (id: string) => [...agentIcons, ...brandIcons].find((one) => one.id === id)!
 // The official logos, from the Simple Icons set (simpleicons.org, CC0).
 const brand = (color: string, path: string) =>
   `<svg viewBox="0 0 24 24" fill="${color}" aria-hidden="true"><path d="${path}"/></svg>`
@@ -154,6 +154,40 @@ def checkout(cart)
 end
 
 def refund(order) = todo "calculate the refund for a returned order"`,
+  },
+  {
+    id: 'rust',
+    cluster: 'languages',
+    x: 14,
+    y: 50,
+    name: 'Rust',
+    detail: 'crates.io',
+    state: '',
+    icon: brand(agent('rust').color, agent('rust').path),
+    lang: 'rust',
+    file: 'checkout.rs',
+    install: 'cargo add holey',
+    href: '/learn/rust/',
+    cta: 'Open the tutorial',
+    code: `use holey::hole;
+
+// TODO [Idea]: validate the cart
+
+pub fn checkout(cart: &[Item]) -> f64 {
+    let subtotal: f64 = cart.iter().map(|item| item.price).sum();
+    let tax_rate = hole!("read the tax rate for the customer's country", 0.2);
+
+    let shipping = hole!(
+        "calculate shipping for the chosen carrier",
+        4.9 + hole!("add the surcharge for bulky items", 0.0)
+    );
+
+    subtotal * (1.0 + tax_rate) + shipping
+}
+
+pub fn refund(order: &Order) -> f64 {
+    todo!("calculate the refund for a returned order")
+}`,
   },
   {
     id: 'html',

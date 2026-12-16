@@ -61,6 +61,7 @@ export default defineConfig({
 						{ slug: 'learn/typescript' },
 						{ slug: 'learn/csharp' },
 						{ slug: 'learn/ruby' },
+						{ slug: 'learn/rust' },
 						{ slug: 'learn/html' },
 						{ slug: 'learn/css' },
 					],
