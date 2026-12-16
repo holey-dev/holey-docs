@@ -21,7 +21,9 @@ Alternatives for one choice are one decision, not a hole each.
 | Field | Meaning |
 |---|---|
 | Title | What to do, or the question to answer. Understandable without the response it came from. |
-| Context | One sentence with the names, paths and reasons needed to act on it later. |
+| Context | Up to three sentences for someone who has not read the response: what it is about, the names and paths involved, and why it matters. |
+| Source | The sentence of the response that raised it, word for word. |
+| Options | For a decision: the alternatives the response named. |
 | **Filled when** | The observable condition that closes the hole. In hole-driven terms, this is its *type*. |
 | **Waits for** | The holes that have to be closed before this one can be started. |
 
@@ -40,11 +42,13 @@ Only the holes under **Needs you** have colour. Everything else can wait.
 
 ## Actions
 
-Click a title to see the context of a hole, what would fill it, and its buttons.
+Click a title to see the context of a hole, the sentence that raised it, what would fill it, and its buttons.
 
 | Button | Effect |
 |---|---|
-| **fill** | Puts a prompt for the hole into your prompt box, unsent. |
+| **fill** | Puts a prompt for the hole into your prompt box, unsent. The opened hole shows the exact text first. For an idea the button reads **explore**, for an unknown **check**. |
+| **help me decide** | The same for a decision: it asks for the options and what each one costs. |
+| *an option* | When the response named the alternatives of a decision, each is a button. Pressing one writes "I've decided: …". |
 | **new session** | Does the same in a new session: a tab in iTerm, otherwise whatever Claude Code's deep links open. |
 | **done** | Closes the hole as filled. |
 | **dismiss** | Closes the hole without filling it. |
