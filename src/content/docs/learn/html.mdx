@@ -1,0 +1,32 @@
+---
+title: 'Tutorial: HTML'
+description: Holes in markup with the holey-hole element, step by step, then live in your browser.
+sidebar:
+  label: HTML
+  badge: { text: Experimental, variant: caution }
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import Playground from '../../../components/Playground.astro'
+import { steps, playground } from '../../../tutorials/html'
+
+Six steps from a comment to a finished page. The *Page* panel renders each step with the real
+`<holey-hole>` element; the *Holes* panel is the output of its analyzer.
+
+<Tutorial steps={steps} lang="html" file="index.html" />
+
+## Try it yourself
+
+Edit the markup. The page and the list of holes update as you type. Switch on **Release build**
+to see the page without marks and every hole as a warning.
+
+<Playground kind="html" code={playground} height="26rem" />
+
+Things to try:
+
+- Remove the `missing` attribute from the payment form.
+- Delete a `description` and watch the hole become an error.
+- Turn a comment into a `<holey-hole>` with a stand-in of your own.
+
+Continue with the [HTML reference](/web/html/).

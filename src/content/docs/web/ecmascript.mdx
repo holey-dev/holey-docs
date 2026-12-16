@@ -1,0 +1,77 @@
+---
+title: Holes in ECMAScript
+description: What the language would need for native holes — and why a library plus a build transform is the better first step.
+sidebar:
+  badge: { text: Ideas, variant: note }
+---
+
+The `holey` package is plain ECMAScript: everything in these docs works in JavaScript files,
+with or without JSDoc types.
+
+```js
+import { hole, todo } from "holey";
+
+/** @returns {Promise<User>} */
+export async function loadUser(id) {
+  hole("check the permissions of the caller");
+  return hole("load the user from the database", { id, name: "Ada" });
+}
+```
+
+A library gets surprisingly far. This page collects what it **cannot** do, and what the
+language or its hosts could offer.
+
+## What a library cannot know
+
+A function does not know where it was called from. C# solves this with
+`[CallerFilePath]` and `[CallerLineNumber]`: the compiler passes the call site as hidden
+arguments. ECMAScript has no counterpart, so `hole()` reads a stack trace — which works, but is
+slow, engine-specific and depends on source maps once code is transpiled.
+
+Holey closes the gap at build time. The Vite plugin of `@holey/analyzer` rewrites
+
+```js
+hole("load the user", () => db.first())
+```
+
+to
+
+```js
+hole("load the user", () => db.first(), { filePath: "src/users.js", lineNumber: 12, columnNumber: 10, … })
+```
+
+This is the "source generator" of the JavaScript world, and it is the recommended path today.
+
+## Would dedicated syntax help?
+
+Idris writes a hole as `?greeting`, Haskell as `_`. A comparable ECMAScript syntax is
+imaginable:
+
+```js
+const user = ???"load the user from the database";
+```
+
+We do not think it is worth pursuing. The questions that make holes useful — *what type is
+expected here, what is in scope* — are answered by a type checker, and ECMAScript has none.
+What is left for the language is a nicer spelling of a function call.
+
+## What would be worth proposing
+
+**Call-site records.** A way for a function to learn the location of its caller without a
+stack trace — the one thing a library cannot build. It would serve logging, testing and
+tracing libraries just as well as holes.
+
+**`throw` expressions.** `const user = cache.get(id) ?? throw new NotImplementedError("…")`
+would make missing implementations usable in expression position without a helper such as
+`todo()`.
+
+## What tools can do today
+
+| Idea | State |
+|---|---|
+| Lint rules for all four kinds of holes | built: `eslint-plugin-holey` |
+| A checklist with types and hole fits | built: `holey --fits` |
+| Build transform for locations and source text | built: `@holey/analyzer/vite` |
+| JSON Schema for `prompt<T>()` derived from the type at build time | idea |
+| A DevTools panel listing holes | idea — the overlay is a first step |
+| tree-sitter queries for a language-agnostic comment and hole scanner | idea |

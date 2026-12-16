@@ -15,68 +15,100 @@ import LanguagePicker from '../../components/LanguagePicker.astro';
   <Fragment slot="typescript">
     <Steps>
 
-    1. Install the `holey` package:
+    1. Install the runtime and the tools that list your holes:
 
        ```sh
        npm install holey
+       npm install --save-dev @holey/analyzer eslint-plugin-holey
        ```
 
     2. Import `hole` wherever you need it:
 
        ```ts
-       import { hole } from 'holey';
+       import { hole } from "holey";
        ```
 
-    3. Replace placeholders with `hole()`:
+    3. Write the parts you know, and leave a hole for the rest:
 
        ```ts
        export async function createUser(data: UserInput): Promise<User> {
-         hole("validate input before saving")
-         return hole("save user to database", { id: "1", ...data })
+         hole("validate the input before saving");
+         return hole("save the user to the database", { id: "1", ...data });
        }
        ```
 
     </Steps>
+
+    Holey works the same way in plain JavaScript.
   </Fragment>
   <Fragment slot="csharp">
     <Steps>
 
-    1. Install the `Holey` NuGet package:
+    1. Install the `Holey` NuGet package. It contains the library and its analyzers:
 
        ```sh
        dotnet add package Holey
        ```
 
-    2. Add a global using (C# 10+) or import per file:
+    2. Add a global using (C# 10 and later), or import it per file:
 
        ```csharp
-       // In GlobalUsings.cs
+       // GlobalUsings.cs
        global using Holey;
        ```
 
-    3. Replace placeholders with `Hole.Todo()`:
+    3. Write the parts you know, and leave a hole for the rest:
 
        ```csharp
        public async Task<User> CreateUser(UserInput data)
        {
-           Hole.Todo("validate input before saving");
-           return Hole.Todo("save user to database", new User { Id = 1, Name = data.Name });
+           Hole.Todo("validate the input before saving");
+           return Hole.Todo("save the user to the database", new User(Id: 1, Name: data.Name));
        }
        ```
 
     </Steps>
   </Fragment>
+  <Fragment slot="ruby">
+    <Steps>
+
+    1. Add the gem. It contains the library, the `holey` command and the RuboCop cops:
+
+       ```ruby
+       # Gemfile
+       gem "holey"
+       ```
+
+    2. Require it. `hole` and `todo` are available everywhere, like `pp`:
+
+       ```ruby
+       require "holey"
+       ```
+
+    3. Write the parts you know, and leave a hole for the rest:
+
+       ```ruby
+       def create_user(data)
+         hole "validate the input before saving"
+         hole "save the user to the database", { id: 1, **data }
+       end
+       ```
+
+    </Steps>
+
+    Prefer no methods on `Kernel`? `require "holey/core"` and call `Holey.hole` and `Holey.todo`.
+  </Fragment>
 </SlotByFramework>
 
 ## Your first hole
 
-The simplest use of a hole is as a named placeholder — a `// TODO` comment that actually *does something*:
+The simplest hole is a todo comment that actually *does something*:
 
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
     function sendWelcomeEmail(user: User): void {
-      hole("send welcome email via SendGrid")
+      hole("send a welcome email via the mail service");
     }
     ```
   </Fragment>
@@ -84,53 +116,123 @@ The simplest use of a hole is as a named placeholder — a `// TODO` comment tha
     ```csharp
     public void SendWelcomeEmail(User user)
     {
-        Hole.Todo("send welcome email via SendGrid");
+        Hole.Todo("send a welcome email via the mail service");
     }
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    def send_welcome_email(user)
+      hole "send a welcome email via the mail service"
+    end
     ```
   </Fragment>
 </SlotByFramework>
 
-Unlike a comment, this hole:
+Unlike a comment, this hole
 
-- Shows up as a **diagnostic** in your editor
-- Gets reported **at runtime** when the function is called
-- Can be given a **temporary implementation** to keep your app running
+- shows up in your **editor** and in the **build output**,
+- is reported **at runtime** when the function is called, and
+- lets the program **continue**, so everything around it can already be tried out.
 
 ## Providing a temporary implementation
 
-Pass a second argument to give the hole a stand-in value or behavior while the real implementation is pending:
+Pass a second argument to give the hole a stand-in while the real implementation is pending:
 
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    // Return a hardcoded value for now
-    const apiKey = hole("read API_KEY from secrets manager", "dev-key-123")
+    // a value
+    const apiKey = hole("read the API key from the secrets manager", "dev-key-123");
 
-    // Use an environment variable as a stopgap
-    const port = hole("read port from config service", () => parseInt(process.env.PORT ?? "3000"))
+    // computed when the hole is reached
+    const port = hole("read the port from the config service", () => Number(process.env.PORT ?? 3000));
 
-    // Simulate an async operation
-    await hole("persist session to Redis", Promise.resolve())
+    // asynchronous
+    await hole("persist the session to Redis", () => sleep(100));
     ```
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
-    // Return a hardcoded value for now
-    var apiKey = Hole.Todo("read API_KEY from secrets manager", "dev-key-123");
+    // a value
+    var apiKey = Hole.Todo("read the API key from the secrets manager", "dev-key-123");
 
-    // Use an environment variable as a stopgap
-    var port = Hole.Todo("read port from config service", () => int.Parse(Environment.GetEnvironmentVariable("PORT") ?? "3000"));
+    // computed when the hole is reached
+    var port = Hole.Todo("read the port from the config service", () => int.Parse(Environment.GetEnvironmentVariable("PORT") ?? "3000"));
 
-    // Simulate an async operation
-    await Hole.Todo("persist session to Redis", Task.Delay(0));
+    // asynchronous
+    await Hole.Todo("persist the session to Redis", Task.Delay(100));
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    # a value
+    api_key = hole "read the API key from the secrets manager", "dev-key-123"
+
+    # computed when the hole is reached
+    port = hole("read the port from the config service") { Integer(ENV.fetch("PORT", 3000)) }
+
+    # in the background
+    mail = hole("send the confirmation mail") { Thread.new { sleep 0.5 } }
     ```
   </Fragment>
 </SlotByFramework>
 
-The temporary implementation is clearly separated from its description, so it's obvious what's real and what's a stand-in.
+The description says what belongs here; the second argument is what happens until then. It is
+always obvious which part of the code is real and which is a stand-in.
+
+## Seeing your holes
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    Run the program, and every hole is listed the first time it is reached:
+
+    ```console
+    ◌ hole  validate the input before saving  (src/users.ts:4:3 in createUser)
+    ◍ hole  save the user to the database  (src/users.ts:5:10 in createUser)
+    ```
+
+    Or list all of them without running anything:
+
+    ```console
+    $ npx holey
+    src/users.ts
+      4:3   ℹ hole  validate the input before saving  HOLEY0206
+      5:10  ℹ hole  save the user to the database  → User  HOLEY0206
+    ```
+  </Fragment>
+  <Fragment slot="csharp">
+    Build the project. Holes appear in the error list of your IDE and in the build output:
+
+    ```console
+    Users.cs(12,9): info HOLEY0206: validate the input before saving
+    Users.cs(13,16): info HOLEY0206: save the user to the database
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    Run the program, and every hole is listed the first time it is reached:
+
+    ```console
+    ◌ hole  validate the input before saving  (users.rb:4:3 in create_user)
+    ◍ hole  save the user to the database  (users.rb:5:3 in create_user)
+    ```
+
+    Or list all of them without running anything:
+
+    ```console
+    $ bundle exec holey
+    users.rb
+      4:3  ℹ hole  validate the input before saving  HOLEY0206
+      5:3  ℹ hole  save the user to the database  HOLEY0206
+    ```
+  </Fragment>
+</SlotByFramework>
 
 ## Next steps
 
-- Learn about [replacing existing placeholders](/replacing-placeholders/) like `throw new Error()` and `// TODO` comments
-- Understand [Hole-Driven Development](/concepts/hole-driven-development/) and why it helps
-- See the full [API reference](/api/)
+- Take the [interactive tutorial](/learn/typescript/) for your language
+- [Replace existing placeholders](/replacing-placeholders/) such as todo comments and thrown errors
+- Get to know [the four kinds of holes](/holes/)
+- Set up [checklists and release builds](/tooling/)
+- Let a hole [ask for its value](/interactive-holes/) while the program runs
+- Read why this helps: [What is Hole-Driven Development?](/concepts/hole-driven-development/)

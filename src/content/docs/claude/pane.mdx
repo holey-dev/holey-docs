@@ -1,0 +1,70 @@
+---
+title: Working with the pane
+description: Kinds, states and actions of holes in the Holey pane of Claude Code.
+---
+
+## Kinds
+
+Every hole has one of four kinds.
+
+| Kind | What it is | Example |
+|---|---|---|
+| `task` | concrete work that was suggested or left to do | *Write the migration script* |
+| `decision` | a choice you still have to make | *SQLite or JSON for storage?* |
+| `idea` | an optional improvement or a later extension | *Filter the pane by kind* |
+| `unknown` | something unverified that needs checking | *Verify the GitHub install* |
+
+Alternatives for one choice are one decision, not a hole each.
+
+## What a hole knows
+
+| Field | Meaning |
+|---|---|
+| Title | What to do, or the question to answer. Understandable without the response it came from. |
+| Context | One sentence with the names, paths and reasons needed to act on it later. |
+| **Filled when** | The observable condition that closes the hole. In hole-driven terms, this is its *type*. |
+| **Waits for** | The holes that have to be closed before this one can be started. |
+
+## States
+
+| Symbol | State |
+|---|---|
+| `◆` | a decision that waits for you |
+| `○` | open |
+| `◐` | started |
+| `◌` | blocked: it waits for another hole |
+| `✓` | probably filled, or closed |
+| `◉` | selected |
+
+Only the holes under **Needs you** have colour. Everything else can wait.
+
+## Actions
+
+Click a title to see the context of a hole, what would fill it, and its buttons.
+
+| Button | Effect |
+|---|---|
+| **fill** | Puts a prompt for the hole into your prompt box, unsent. |
+| **new session** | Does the same in a new session: a tab in iTerm, otherwise whatever Claude Code's deep links open. |
+| **done** | Closes the hole as filled. |
+| **dismiss** | Closes the hole without filling it. |
+| **not blocked** | Removes the holes it waits for. |
+
+To fill several holes with one prompt, click the symbol in front of each of them. Blocking
+holes go first. In VS Code and the desktop app, open the hole and press **select**.
+
+## Closing and reopening
+
+- Holes that are clearly filled close by themselves.
+- Holes that are likely filled ask you first, under **Needs you**.
+- Recently closed holes can be reopened.
+- When you say that you finished, dropped or decided something, Holey takes your word for it.
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `/holey` | Opens the pane at any terminal width. |
+| `/holey clear` | Dismisses every open hole. |
+
+Lists are kept per project.

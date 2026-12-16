@@ -1,7 +1,20 @@
 ---
-// No props needed
+import { frameworks } from './frameworks'
+const has = (id: string) => Astro.slots.has(id)
 ---
 <div data-slot-by-framework>
-  <div data-fw="typescript"><slot name="typescript" /></div>
-  <div data-fw="csharp"><slot name="csharp" /></div>
+  <div class="fw-switch not-content" role="group" aria-label="Language">
+    {frameworks.map((fw) => (
+      <button type="button" data-framework-choice={fw.id}>{fw.label}</button>
+    ))}
+  </div>
+  <div data-fw="typescript">
+    {has('typescript') ? <slot name="typescript" /> : <p><em>Not available for TypeScript yet.</em></p>}
+  </div>
+  <div data-fw="csharp">
+    {has('csharp') ? <slot name="csharp" /> : <p><em>Not available for C# yet.</em></p>}
+  </div>
+  <div data-fw="ruby">
+    {has('ruby') ? <slot name="ruby" /> : <p><em>Not available for Ruby yet.</em></p>}
+  </div>
 </div>

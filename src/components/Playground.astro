@@ -1,0 +1,339 @@
+---
+// A live playground. The code on the left runs in a sandboxed frame on the right,
+// with the real Holey implementation: the `holey` runtime for JavaScript, the
+// <holey-hole> element and its analyzer for HTML, and postcss-holey for CSS.
+interface Props {
+  kind: 'js' | 'html' | 'css'
+  code: string
+  /** For CSS: the markup the stylesheet is applied to. */
+  markup?: string
+  height?: string
+}
+
+const { kind, code, markup = '', height = '22rem' } = Astro.props
+const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
+---
+
+<div class="holey-mount playground-mount not-content"><div class="playground" data-playground={kind} style={`--pg-height: ${height}`}>
+  <div class="pg-bar">
+    <span class="pg-file">{labels[kind]}</span>
+    <span class="pg-actions">
+      {kind !== 'js' && (
+        <label class="pg-toggle"><input type="checkbox" data-release /> Release build</label>
+      )}
+      {kind === 'js' && <button type="button" data-run class="pg-run">Run</button>}
+      <button type="button" data-reset>Reset</button>
+    </span>
+  </div>
+  <div class="pg-body">
+    <textarea class="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={`Editable ${labels[kind]}`}>{code}</textarea>
+    <div class="pg-side">
+      <iframe class="pg-frame" sandbox="allow-scripts allow-forms" title="Result"></iframe>
+      {kind === 'css' && <pre class="pg-compiled" data-compiled aria-label="Compiled CSS"></pre>}
+      <div class="pg-holes">
+        <div class="pg-title"><span>Holes</span><span data-summary></span></div>
+        <ul data-list></ul>
+      </div>
+    </div>
+  </div>
+  <script is:inline type="application/json" data-initial set:html={JSON.stringify({ code, markup }).replace(/</g, '\\u003c')} />
+</div></div>
+
+<script>
+  type Row = { severity: 'error' | 'warning' | 'info'; text: string; where?: string; code?: string }
+
+  const ICON = { error: '✕', warning: '⚠\uFE0E', info: '◌' } as const
+  const cache = new Map<string, Promise<string>>()
+  const text = (url: string) => {
+    if (!cache.has(url)) cache.set(url, fetch(url).then((r) => r.text()))
+    return cache.get(url)!
+  }
+  const inlineJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+  const frameStyle = (root: HTMLElement) => {
+    const css = getComputedStyle(root)
+    const dark = document.documentElement.dataset.theme !== 'light'
+    return `<style>
+      :root { color-scheme: ${dark ? 'dark' : 'light'}; }
+      body { margin: 0; padding: 14px; font: 14px/1.5 system-ui, sans-serif;
+        color: ${css.getPropertyValue('--sl-color-white')}; background: ${css.getPropertyValue('--holey-surface')}; }
+      pre { margin: 0; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+      .err { color: #e5484d; }
+    </style>`
+  }
+
+  function render(root: HTMLElement, rows: Row[]) {
+    const list = root.querySelector<HTMLUListElement>('[data-list]')!
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!
+    list.replaceChildren(
+      ...rows.map((row) => {
+        const li = document.createElement('li')
+        li.className = `pg-row pg-${row.severity}`
+        const icon = Object.assign(document.createElement('span'), { className: 'pg-icon', textContent: ICON[row.severity] })
+        const body = Object.assign(document.createElement('span'), { className: 'pg-text', textContent: row.text })
+        const meta = Object.assign(document.createElement('span'), {
+          className: 'pg-meta',
+          textContent: [row.code, row.where].filter(Boolean).join(' · '),
+        })
+        li.append(icon, body, meta)
+        return li
+      })
+    )
+    if (rows.length === 0) {
+      const li = Object.assign(document.createElement('li'), { className: 'pg-none', textContent: 'No holes.' })
+      list.append(li)
+    }
+    summary.textContent = rows.length === 0 ? '' : `${rows.length}`
+  }
+
+  const describe = (hole: any) =>
+    (hole.todoCommentType ? `[${hole.todoCommentType}] ` : '') + hole.description + (hole.type === 'NotImplemented' ? ' (missing)' : '')
+
+  async function runHtml(root: HTMLElement, source: string, release: boolean) {
+    const { analyzeHtml } = await import(/* @vite-ignore */ `${location.origin}/playground/holey-html.js`)
+    const analysis = analyzeHtml(source, { filePath: 'index.html', mode: release ? 'release' : 'development' })
+    render(
+      root,
+      analysis.diagnostics.map((d: any) => ({
+        severity: d.severity,
+        text: d.message,
+        code: d.code,
+        where: `Ln ${d.information.location.lineNumber}`,
+      }))
+    )
+    const element = await text('/playground/holey-hole.global.js')
+    return `<!doctype html><html${release ? ' data-holey="off"' : ''}><head>${frameStyle(root)}</head><body>${source}
+      <script>${element}<\/script></body></html>`
+  }
+
+  async function runCss(root: HTMLElement, source: string, release: boolean, markup: string) {
+    const { compile } = await import(/* @vite-ignore */ `${location.origin}/playground/holey-css.js`)
+    const compiled = root.querySelector<HTMLElement>('[data-compiled]')!
+    try {
+      const result = await compile(source, release ? 'release' : 'development')
+      compiled.textContent = result.css.trim()
+      compiled.classList.remove('pg-failed')
+      render(
+        root,
+        result.diagnostics.map((d: any) => ({
+          severity: d.severity,
+          text: describe(d.hole),
+          code: d.code,
+          where: `Ln ${d.line}`,
+        }))
+      )
+      return `<!doctype html><html><head>${frameStyle(root)}</head><body>${markup}<style>${result.css}</style></body></html>`
+    } catch (error: any) {
+      compiled.textContent = error.reason ?? String(error)
+      compiled.classList.add('pg-failed')
+      render(root, [{ severity: 'error', text: error.reason ?? String(error), code: error.code, where: error.line ? `Ln ${error.line}` : undefined }])
+      return null
+    }
+  }
+
+  async function runJs(root: HTMLElement, source: string, id: string) {
+    const runtime = await text('/playground/holey.js')
+    render(root, [])
+    // The frame has no origin of its own, so the runtime and the program are
+    // loaded as modules from blobs created inside it.
+    const boot = `
+      const post = (message) => parent.postMessage({ playground: ${JSON.stringify(id)}, ...message }, '*');
+      const out = document.getElementById('out');
+      const show = (value) => typeof value === 'string' ? value : JSON.stringify(value, null, 1);
+      const print = (cls) => (...args) => { const line = document.createElement('div'); line.className = cls; line.textContent = args.map(show).join(' '); out.append(line); };
+      console.log = print(''); console.info = print(''); console.warn = print(''); console.error = print('err');
+      addEventListener('error', (e) => print('err')(e.message));
+      addEventListener('unhandledrejection', (e) => print('err')(String(e.reason && e.reason.message || e.reason)));
+      const blob = (code) => URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const runtimeUrl = blob(JSON.parse(document.getElementById('runtime').textContent));
+      const holey = await import(runtimeUrl);
+      holey.configure({ reporters: [(event) => post({ event: JSON.parse(JSON.stringify(event, (k, v) => typeof v === 'function' ? undefined : v)) })] });
+      holey.showOverlay({ open: false });
+      const program = JSON.parse(document.getElementById('program').textContent).replace(/from\\s+["']holey["']/g, 'from "' + runtimeUrl + '"');
+      try { await import(blob(program)); } catch (error) { print('err')(error.name + ': ' + error.message); }
+      post({ done: true });`
+    return `<!doctype html><html><head>${frameStyle(root)}</head><body><pre id="out"></pre>
+      <script type="application/json" id="runtime">${inlineJson(runtime)}<\/script>
+      <script type="application/json" id="program">${inlineJson(source)}<\/script>
+      <script type="module">${boot}<\/script></body></html>`
+  }
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.ready) return
+    root.dataset.ready = 'true'
+    const kind = root.dataset.playground as 'js' | 'html' | 'css'
+    const initial = JSON.parse(root.querySelector('[data-initial]')!.textContent!)
+    const editor = root.querySelector<HTMLTextAreaElement>('.pg-editor')!
+    const frame = root.querySelector<HTMLIFrameElement>('.pg-frame')!
+    const release = root.querySelector<HTMLInputElement>('[data-release]')
+    const id = Math.random().toString(36).slice(2)
+    const seen = new Map<string, Row>()
+
+    async function run() {
+      let doc: string | null
+      if (kind === 'html') doc = await runHtml(root, editor.value, !!release?.checked)
+      else if (kind === 'css') doc = await runCss(root, editor.value, !!release?.checked, initial.markup)
+      else {
+        seen.clear()
+        doc = await runJs(root, editor.value, id)
+      }
+      if (doc !== null) frame.srcdoc = doc
+    }
+
+    // JavaScript: list the holes the program reaches while it runs.
+    window.addEventListener('message', (message) => {
+      if (message.source !== frame.contentWindow || message.data?.playground !== id) return
+      const event = message.data.event
+      if (!event?.information) return
+      const info = event.information
+      const key = `${info.location?.lineNumber}:${info.location?.columnNumber}:${info.description}`
+      const missing = info.type === 'NotImplemented'
+      const row: Row = seen.get(key) ?? {
+        severity: missing ? 'warning' : 'info',
+        text: info.description,
+        code: missing ? 'HOLEY0501' : 'HOLEY0206',
+        where: info.location?.lineNumber ? `Ln ${info.location.lineNumber}` : undefined,
+      }
+      if ('value' in event) row.text = `${info.description}  →  ${JSON.stringify(event.value)}`
+      seen.set(key, row)
+      render(root, [...seen.values()])
+    })
+
+    let timer: ReturnType<typeof setTimeout>
+    editor.addEventListener('input', () => {
+      if (kind === 'js') return
+      clearTimeout(timer)
+      timer = setTimeout(run, 250)
+    })
+    editor.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab' && !event.shiftKey) {
+        event.preventDefault()
+        editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end')
+      }
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) run()
+    })
+    release?.addEventListener('change', run)
+    root.querySelector('[data-run]')?.addEventListener('click', run)
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      editor.value = initial.code
+      run()
+    })
+    run()
+  }
+
+  const init = () => document.querySelectorAll<HTMLElement>('[data-playground]').forEach(setup)
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
+
+<style>
+  .playground-mount { margin-block: 2rem; }
+  .playground {
+    border: 1px solid var(--holey-line);
+    border-radius: var(--holey-radius);
+    overflow: hidden;
+    background: var(--holey-surface);
+  }
+  .pg-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--holey-line);
+    font-size: var(--sl-text-xs);
+  }
+  .pg-file { font-family: var(--__sl-font-mono); color: var(--sl-color-gray-2); }
+  .pg-actions { display: flex; align-items: center; gap: 0.6rem; }
+  .pg-toggle { display: flex; align-items: center; gap: 0.35rem; color: var(--sl-color-gray-2); cursor: pointer; }
+  .pg-toggle input { accent-color: var(--holey-rose); }
+  .pg-actions button {
+    font: inherit;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--holey-line);
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+  .pg-actions button:hover { border-color: var(--holey-rose); color: var(--holey-ink); }
+  .pg-actions .pg-run {
+    border: 0;
+    font-weight: 700;
+    color: var(--holey-bg);
+    background: var(--holey-ink);
+  }
+
+  .pg-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: var(--pg-height);
+  }
+  @media (max-width: 60rem) {
+    .pg-body { grid-template-columns: minmax(0, 1fr); }
+  }
+  .pg-editor {
+    min-height: var(--pg-height);
+    resize: vertical;
+    border: 0;
+    border-inline-end: 1px solid var(--holey-line);
+    padding: 0.9rem 1rem;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+    color: var(--sl-color-white);
+    background: var(--holey-bg);
+  }
+  .pg-editor:focus { outline: 1px solid var(--holey-rose); outline-offset: -1px; }
+
+  .pg-side { display: flex; flex-direction: column; min-width: 0; }
+  .pg-frame { flex: 1; min-height: 12rem; width: 100%; border: 0; background: var(--holey-surface); }
+  .pg-compiled {
+    margin: 0;
+    max-height: 7rem;
+    overflow: auto;
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-top: 1px solid var(--holey-line);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-black);
+  }
+  .pg-compiled.pg-failed { color: var(--holey-error); }
+
+  .pg-holes { border-top: 1px solid var(--holey-line); max-height: 10rem; overflow: auto; }
+  .pg-title {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0.9rem;
+    font-size: var(--sl-text-xs);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--holey-faint);
+  }
+  .pg-holes ul { list-style: none; margin: 0; padding: 0; }
+  .pg-holes :global(.pg-row) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    border-inline-start: 2px solid var(--diag);
+    border-top: 1px solid color-mix(in srgb, var(--holey-line) 60%, transparent);
+  }
+  .pg-holes :global(.pg-error) { --diag: var(--holey-error); }
+  .pg-holes :global(.pg-warning) { --diag: var(--holey-warning); }
+  .pg-holes :global(.pg-info) { --diag: var(--holey-info); }
+  .pg-holes :global(.pg-icon) { color: var(--diag); font-weight: 700; }
+  .pg-holes :global(.pg-text) { flex: 1; color: var(--sl-color-gray-1); overflow-wrap: anywhere; }
+  .pg-holes :global(.pg-meta) { font-family: var(--__sl-font-mono); font-size: 0.72rem; color: var(--diag); white-space: nowrap; }
+  .pg-holes :global(.pg-none) { padding: 0.45rem 0.9rem; font-size: 0.8rem; color: var(--holey-leaf-strong); }
+</style>

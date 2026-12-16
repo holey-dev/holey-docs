@@ -1,0 +1,86 @@
+---
+title: Holey for Claude Code
+description: Hole-driven development for conversations — a plugin that collects the loose ends of Claude's responses as typed holes.
+sidebar:
+  badge: { text: New, variant: tip }
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components'
+
+A program is not the only thing that is left unfinished on purpose. A conversation with a
+coding assistant is full of loose ends: tasks it suggests, decisions it leaves to you, ideas
+for later, things nobody verified. They scroll away.
+
+**Holey for Claude Code** collects them as typed *holes* and keeps them in a pane beside the
+chat until they are filled.
+
+```
+1 needs you · 4 open
+
+Needs you
+◆ SQLite or JSON for storage?  decision
+
+Open
+◌ Write the migration script  task
+  Needs the storage format first.
+  Filled when: Old data loads
+  Waits for: SQLite or JSON for storage?
+  [ fill ] [ new session ] [ done ] [ dismiss ] [ not blocked ]
+◐ Filter the pane by kind  idea
+○ Verify the GitHub install  unknown
+
+Recently closed
+✓ Tune the extractor
+```
+
+## The same idea, one level up
+
+| | In code | In a conversation |
+|---|---|---|
+| A hole is | a part of the program left open | a point of the conversation left open |
+| Its description | `hole("save the user")` | *Write the migration script* |
+| Its type | the type an implementation must have | **Filled when:** the condition that closes it |
+| Its kinds | todo comment, hole comment, missing implementation, side-effect hole | task, decision, idea, unknown |
+| The checklist | `holey`, your editor, the build | the Holey pane |
+| Filling it | replace the hole with an implementation | send a prompt, or make the decision |
+| Depends on | nested holes | **Waits for:** other holes |
+
+## Install
+
+<Tabs>
+  <TabItem label="In a session">
+    ```
+    /plugin install holey --marketplace holey-dev/holey-claude
+    ```
+  </TabItem>
+  <TabItem label="From a shell">
+    ```sh
+    claude plugin install holey --marketplace holey-dev/holey-claude
+    ```
+  </TabItem>
+  <TabItem label="Desktop app">
+    Click **+** next to the prompt box, then **Plugins**, **Add marketplace** with
+    `holey-dev/holey-claude`, then **Add plugin**.
+  </TabItem>
+</Tabs>
+
+## First steps
+
+<Steps>
+
+1. Work with Claude as usual. After each response, new holes appear in the pane.
+
+   The pane opens by itself in a terminal that is at least 144 columns wide. `/holey` opens it
+   at any width.
+
+2. Look at **Needs you** first. It lists the decisions only you can make, and holes that are
+   probably filled and wait for your confirmation.
+
+3. Click the title of a hole, then **fill**. A prompt for that hole is put into your prompt
+   box, unsent, for you to read and adjust.
+
+4. Carry on. Holes that are clearly filled close by themselves.
+
+</Steps>
+
+Continue with [Working with the pane](/claude/pane/) and [How holes are found](/claude/how-it-works/).

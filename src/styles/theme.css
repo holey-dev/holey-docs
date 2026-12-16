@@ -1,0 +1,417 @@
+/*
+ * Holey theme.
+ *
+ * Neutral paper and ink carry the page. Colour is reserved for meaning:
+ *   rose  = needs attention (accents, warnings, what changed)
+ *   leaf  = a hole that is known and fine (info, done, filled)
+ *
+ * Rose: the "pink rose" palette. Leaf: sampled from the Monstera in the logo,
+ * from its darkest shade to the midrib.
+ */
+
+:root {
+  --rose-600: #b66878;
+  --rose-500: #c98895;
+  --rose-400: #d49ba7;
+  --rose-300: #daabb5;
+  --rose-200: #efc3ca;
+  --rose-100: #f8d9de;
+
+  --leaf-900: #0c3307;
+  --leaf-800: #143e08;
+  --leaf-700: #1e4c09;
+  --leaf-600: #2d600a;
+  --leaf-500: #39710b;
+  --leaf-400: #48840c;
+  --leaf-vein: #7eb111;
+
+  /* Dark is the default colour scheme of Starlight. */
+  --holey-bg: #0f0f0e;
+  --holey-surface: #161615;
+  --holey-raised: #1c1c1a;
+  --holey-ink: #eceae6;
+  --holey-muted: #9c9891;
+  --holey-faint: #6b6862;
+  --holey-line: #262523;
+  --holey-line-strong: #353330;
+
+  --holey-rose: var(--rose-400);
+  --holey-rose-text: var(--rose-300);
+  --holey-rose-tint: color-mix(in srgb, var(--rose-500) 14%, transparent);
+  --holey-leaf: var(--leaf-400);
+  --holey-leaf-strong: var(--leaf-vein);
+  --holey-leaf-tint: color-mix(in srgb, var(--leaf-vein) 12%, transparent);
+
+  --holey-warning: var(--rose-400);
+  --holey-info: var(--leaf-vein);
+  --holey-error: #e8788d;
+
+  --holey-radius: 10px;
+  --holey-radius-small: 6px;
+
+  --sl-color-accent-low: #33212a;
+  --sl-color-accent: var(--rose-400);
+  --sl-color-accent-high: var(--rose-100);
+
+  --sl-color-white: var(--holey-ink);
+  --sl-color-gray-1: #dedbd6;
+  --sl-color-gray-2: #b9b5ae;
+  --sl-color-gray-3: var(--holey-muted);
+  --sl-color-gray-4: var(--holey-faint);
+  --sl-color-gray-5: var(--holey-line-strong);
+  --sl-color-gray-6: var(--holey-raised);
+  --sl-color-black: var(--holey-bg);
+
+  --sl-color-bg: var(--holey-bg);
+  --sl-color-bg-nav: var(--holey-bg);
+  --sl-color-bg-sidebar: var(--holey-bg);
+  --sl-color-bg-inline-code: var(--holey-raised);
+  --sl-color-hairline: var(--holey-line);
+  --sl-color-hairline-light: var(--holey-line);
+  --sl-color-hairline-shade: var(--holey-line);
+  --sl-color-text-accent: var(--holey-rose-text);
+
+  --sl-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sl-font-mono: "Berkeley Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.375rem;
+  --sl-text-h3: 1.125rem;
+  --sl-text-h4: 1rem;
+  --sl-text-body: 0.9375rem;
+  --sl-line-height: 1.65;
+  --sl-line-height-headings: 1.2;
+  --sl-content-width: 44rem;
+  --sl-sidebar-width: 17rem;
+}
+
+:root[data-theme='light'] {
+  --holey-bg: #f7f6f3;
+  --holey-surface: #ffffff;
+  --holey-raised: #f1efeb;
+  --holey-ink: #1b1a18;
+  --holey-muted: #6f6b65;
+  --holey-faint: #a19d96;
+  --holey-line: #e6e3dd;
+  --holey-line-strong: #d6d2ca;
+
+  --holey-rose: var(--rose-600);
+  --holey-rose-text: #9a4f60;
+  --holey-rose-tint: color-mix(in srgb, var(--rose-200) 38%, transparent);
+  --holey-leaf: var(--leaf-500);
+  --holey-leaf-strong: var(--leaf-600);
+  --holey-leaf-tint: color-mix(in srgb, var(--leaf-400) 10%, transparent);
+
+  --holey-warning: var(--rose-600);
+  --holey-info: var(--leaf-500);
+  --holey-error: #a8324a;
+
+  --sl-color-accent-low: var(--rose-100);
+  --sl-color-accent: var(--rose-600);
+  --sl-color-accent-high: #7d3b4b;
+
+  --sl-color-white: var(--holey-ink);
+  --sl-color-gray-1: #2b2927;
+  --sl-color-gray-2: #45423e;
+  --sl-color-gray-3: var(--holey-muted);
+  --sl-color-gray-4: var(--holey-faint);
+  --sl-color-gray-5: var(--holey-line-strong);
+  --sl-color-gray-6: var(--holey-raised);
+  --sl-color-gray-7: #faf9f7;
+  --sl-color-black: var(--holey-bg);
+}
+
+/* ── Page chrome ── */
+
+body { background: var(--holey-bg); -webkit-font-smoothing: antialiased; }
+
+header.header {
+  background: color-mix(in srgb, var(--holey-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--holey-line);
+}
+
+.site-title { color: var(--holey-ink); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; gap: 0.55rem; }
+.site-title img { height: 1.5rem; width: auto; }
+
+site-search button[data-open-modal] {
+  border-color: var(--holey-line);
+  border-radius: var(--holey-radius-small);
+  background: var(--holey-surface);
+  color: var(--holey-muted);
+}
+
+.sidebar-pane { border-inline-end: 1px solid var(--holey-line); }
+nav.sidebar .large {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--holey-faint);
+}
+nav.sidebar a { border-radius: var(--holey-radius-small); color: var(--holey-muted); font-size: 0.875rem; }
+nav.sidebar a:hover { color: var(--holey-ink); background: var(--holey-raised); }
+nav.sidebar a[aria-current='page'] {
+  background: var(--holey-raised);
+  color: var(--holey-ink);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--holey-rose);
+}
+nav.sidebar ul ul li { border-inline-start: 0; }
+
+.sl-badge {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  background: transparent !important;
+  border: 1px solid var(--holey-line-strong) !important;
+  color: var(--holey-muted) !important;
+}
+.sl-badge.tip { border-color: color-mix(in srgb, var(--holey-leaf) 60%, transparent) !important; color: var(--holey-leaf-strong) !important; }
+.sl-badge.caution { border-color: color-mix(in srgb, var(--holey-rose) 60%, transparent) !important; color: var(--holey-rose-text) !important; }
+
+.right-sidebar { border-inline-start: 1px solid var(--holey-line); }
+starlight-toc a[aria-current='true'] { color: var(--holey-rose-text); }
+
+/* ── Prose ── */
+
+.content-panel + .content-panel { border-top: 1px solid var(--holey-line); }
+h1#_top { font-weight: 600; letter-spacing: -0.025em; }
+.sl-markdown-content :is(h2, h3, h4) { font-weight: 600; letter-spacing: -0.015em; }
+.sl-markdown-content h2 { margin-top: 2.75rem; }
+.sl-markdown-content p, .sl-markdown-content li { color: color-mix(in srgb, var(--holey-ink) 82%, var(--holey-muted)); }
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--holey-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--holey-rose);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover { color: var(--holey-rose-text); }
+
+.sl-markdown-content :not(pre) > code {
+  background: var(--holey-raised);
+  border: 1px solid var(--holey-line);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+  font-size: 0.85em;
+  color: var(--holey-ink);
+}
+
+.sl-markdown-content table { display: table; width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.sl-markdown-content th {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--holey-faint);
+  background: transparent;
+  border-bottom: 1px solid var(--holey-line-strong);
+}
+.sl-markdown-content td { border-bottom: 1px solid var(--holey-line); }
+.sl-markdown-content tr:nth-child(2n):not(:where(.not-content *)) { background: transparent; }
+
+.sl-markdown-content kbd {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.75em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--holey-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--holey-surface);
+}
+
+/* Buttons: ink, like a label on a specimen. */
+.sl-link-button {
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1.05rem;
+}
+.sl-link-button.primary { background: var(--holey-ink); border-color: var(--holey-ink); color: var(--holey-bg); }
+.sl-link-button.primary:hover { background: var(--holey-rose); border-color: var(--holey-rose); color: #fff; }
+.sl-link-button.secondary, .sl-link-button.minimal { color: var(--holey-ink); }
+.sl-link-button.minimal:hover { color: var(--holey-rose-text); }
+
+/* Asides */
+.starlight-aside {
+  border: 1px solid var(--holey-line);
+  border-inline-start: 2px solid var(--holey-rose);
+  border-radius: var(--holey-radius-small);
+  background: var(--holey-surface);
+}
+.starlight-aside--tip { border-inline-start-color: var(--holey-leaf); --sl-color-asides-text-accent: var(--holey-leaf-strong); }
+.starlight-aside--note { --sl-color-asides-text-accent: var(--holey-rose-text); }
+
+/* Code blocks */
+.expressive-code .frame { border-radius: var(--holey-radius); box-shadow: none; }
+
+/* Starlight cards, where they are still used */
+.card { border-radius: var(--holey-radius); border-color: var(--holey-line); background: var(--holey-surface); }
+
+/* Steps */
+.sl-steps > li::before { background: var(--holey-surface); box-shadow: inset 0 0 0 1px var(--holey-line-strong); color: var(--holey-muted); font-family: var(--__sl-font-mono); }
+
+::selection { background: var(--rose-200); color: #1b1a18; }
+
+/* ── Shared pieces ── */
+
+/* A small uppercase label, set in mono. */
+.holey-label {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--holey-faint);
+}
+
+/* A frame within a frame: the outer hairline holds the inner panel like a mount. */
+.holey-mount {
+  padding: 6px;
+  border: 1px solid var(--holey-line);
+  border-radius: calc(var(--holey-radius) + 6px);
+  background: color-mix(in srgb, var(--holey-surface) 40%, transparent);
+}
+
+/* ── Code with holes (tutorials, showcase) ── */
+
+.holey-code pre {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  background: transparent !important;
+}
+.holey-code code { counter-reset: line-number; white-space: normal; background: none; border: 0; padding: 0; }
+.holey-code .line { display: block; line-height: 1.7; white-space: pre; }
+.holey-code .line::before {
+  counter-increment: line-number;
+  content: counter(line-number);
+  display: inline-block;
+  width: 1.3rem;
+  margin-inline-end: 1rem;
+  text-align: right;
+  color: var(--holey-faint);
+  opacity: 0.7;
+  user-select: none;
+  font-size: 0.85em;
+}
+.holey-code .sc-changed,
+.holey-code .sc-diag-error,
+.holey-code .sc-diag-warning,
+.holey-code .sc-diag-info {
+  margin-inline: -1.1rem;
+  padding-inline: calc(1.1rem - 2px) 1.1rem;
+  border-inline-start: 2px solid var(--line-color);
+  background-color: color-mix(in srgb, var(--line-color) 8%, transparent);
+}
+.holey-code .sc-changed { --line-color: var(--holey-faint); }
+.holey-code .sc-diag-error { --line-color: var(--holey-error); }
+.holey-code .sc-diag-warning { --line-color: var(--holey-warning); }
+.holey-code .sc-diag-info { --line-color: var(--holey-info); }
+.holey-code .sc-diag-content {
+  text-decoration: underline wavy var(--line-color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.holey-code .shiki, .holey-code .shiki span { background-color: transparent !important; }
+:root:not([data-theme='light']) .holey-code .shiki,
+:root:not([data-theme='light']) .holey-code .shiki span { color: var(--shiki-dark) !important; }
+
+/* Tutorials and playgrounds need room. */
+:root:has(.tutorial, .playground) { --sl-content-width: 68rem; }
+
+/* The scrolling walkthroughs follow the colour scheme. */
+:root:not([data-theme='light']) .sc-code .shiki,
+:root:not([data-theme='light']) .sc-code .shiki span { color: var(--shiki-dark) !important; background-color: transparent !important; }
+.sc-code { background: var(--holey-surface); border-color: var(--holey-line) !important; border-radius: var(--holey-radius) !important; }
+.sc-code .shiki { background-color: transparent !important; }
+
+.monstera-figure { float: right; margin: 0 0 1rem 1.5rem; max-width: 30%; height: auto; }
+
+/* ── Landing page ── */
+
+.holey-landing { --sl-content-width: 62rem; }
+:root:has(.holey-section) { --sl-content-width: 72rem; }
+
+/* Tufte's layout: a main column, and a margin to its right for notes. */
+@media (min-width: 72rem) {
+  .holey-section { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; column-gap: 3.5rem; }
+  .holey-section > * { grid-column: 1; min-width: 0; }
+}
+
+.holey-section { margin-top: 5.5rem !important; }
+.holey-section > .holey-label { display: block; margin-bottom: 0.6rem; }
+.holey-section > h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--holey-ink);
+}
+.holey-section > .holey-lede { margin: 0 0 1.75rem; max-width: 36rem; color: var(--holey-muted); }
+
+/* ── No top bar ── */
+
+:root { --holey-word-1: #9ccc3c; --holey-word-2: var(--leaf-400); --holey-word-3: var(--leaf-600); }
+:root[data-theme='light'] { --holey-word-1: var(--leaf-400); --holey-word-2: var(--leaf-600); --holey-word-3: var(--leaf-900); }
+
+@media (min-width: 50rem) {
+  :root { --sl-nav-height: 0rem; }
+  header.header { height: 0; padding: 0; border: 0; background: none; backdrop-filter: none; }
+  .sidebar-pane { padding-top: 1rem; }
+  .main-frame .content-panel:first-child { padding-top: 2.25rem; }
+  /* Tutorials: keep the pinned panel clear of the window edge. */
+  .tutorial { --sl-nav-height: 0rem; }
+}
+
+/* A button that looks like a search field and opens the search dialog. */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--holey-line-strong);
+  border-radius: 999px;
+  background: var(--holey-surface);
+  color: var(--holey-faint);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.search-field:hover { border-color: var(--holey-rose); color: var(--holey-ink); }
+.search-field span { flex: 1; }
+.search-field kbd {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.625rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--holey-line);
+  border-radius: 4px;
+  color: var(--holey-faint);
+  background: var(--holey-bg);
+}
+
+starlight-theme-select select { font-size: 0.8125rem; }
+
+/* The landing page: full width, no chrome. */
+:root:has(.hero) .main-frame .content-panel:first-child { padding-top: 1.5rem; }
+
+/* Landing sections fade up when scrolled into view (the class is only set by script). */
+.holey-section.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.holey-section.reveal.in { opacity: 1; transform: none; }
+
+/* The leaf is a photograph of dark greens; lift it on the dark ground. */
+:root:not([data-theme='light']) .leaf img, :root:not([data-theme='light']) .wordmark img { filter: brightness(1.45) saturate(1.1); }

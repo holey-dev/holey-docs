@@ -1,0 +1,55 @@
+---
+// The page behind "Start a tutorial": the official logo of each technology, nothing else.
+import { agentIcons, brandIcons } from './brand-icons'
+
+const groups = [
+  { label: 'Technologies', items: brandIcons },
+  { label: 'Coding agents', items: agentIcons },
+]
+---
+
+{groups.map((group) => (
+  <section class="group not-content">
+    <span class="holey-label">{group.label}</span>
+    <ul class="chooser">
+      {group.items.map((tech) => (
+        <li>
+          <a href={tech.href} style={`--brand:${tech.color}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={tech.path} /></svg>
+            <span>{tech.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .group { margin-top: 2.75rem; }
+  .group:first-child { margin-top: 1rem; }
+  .group + .group { padding-top: 2rem; border-top: 1px solid var(--holey-line); }
+  .chooser {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.5rem;
+  }
+  a {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    padding: 1.6rem 0.5rem 1.2rem;
+    border-radius: var(--holey-radius, 12px);
+    color: var(--holey-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  svg { width: 3.25rem; height: 3.25rem; fill: var(--brand); border-radius: 4px; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  a:hover, a:focus-visible { background: var(--holey-surface); color: var(--holey-ink); }
+  a:hover svg { transform: translateY(-3px); }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } a:hover svg { transform: none; } }
+</style>

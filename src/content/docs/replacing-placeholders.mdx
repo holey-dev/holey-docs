@@ -11,13 +11,19 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
     ## Replacing `throw new Error()`
 
     When a function isn't implemented yet, a common pattern is to throw an error as a placeholder.
-    `hole()` makes this intent explicit and trackable.
+    `todo()` makes this intent explicit and trackable.
   </Fragment>
   <Fragment slot="csharp">
     ## Replacing `NotImplementedException`
 
     When a method isn't implemented yet, a common pattern is to throw an exception as a placeholder.
     `Hole.Todo()` makes this intent explicit and trackable.
+  </Fragment>
+  <Fragment slot="ruby">
+    ## Replacing `raise NotImplementedError`
+
+    Ruby already has a placeholder for code that is not written yet. Holey reports it, and
+    `todo` makes it visible at runtime as well.
   </Fragment>
 </SlotByFramework>
 
@@ -27,43 +33,71 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
       {
         description: `<p>A common placeholder: <code>throw new Error()</code> marks an unimplemented function.</p><p>This will crash at runtime if called — but the intent to implement it later is implicit.</p>`,
         code: `export function deleteUser(_id: string): Promise<void> {
-\tthrow new Error("delete user");
+\tthrow new Error("not implemented");
 }`,
         diagnostics: [
-          { line: 2, severity: 'error', message: 'Crashes at runtime — intent is implicit' },
+          { line: 2, severity: 'warning', message: 'HOLEY0501 Missing implementation: not implemented' },
         ],
       },
       {
-        description: `<p>Replace <code>throw new Error()</code> with <code>hole()</code>.</p><p>The gap is now explicit, named, and trackable — same runtime behavior, clearer intent.</p>`,
+        description: `<p>Replace it with <code>todo()</code> and say what is missing. Your editor offers this as a quick fix.</p><p>The function still fails when it is called — but the hole is now named, listed, and reported at runtime with its location.</p>`,
         code: `export function deleteUser(_id: string): Promise<void> {
-\thole("delete user")
+\treturn todo("delete the user and all of their data");
 }`,
+        diagnostics: [
+          { line: 2, severity: 'warning', message: 'HOLEY0501 Missing implementation: delete the user and all of their data' },
+        ],
+      },
+      {
+        description: `<p>Once the rest of the program needs this function to work, give it a temporary implementation with <code>hole()</code>.</p><p>The program runs end to end, and the hole stays on the list.</p>`,
+        code: `export function deleteUser(_id: string): Promise<void> {
+\treturn hole("delete the user and all of their data", Promise.resolve());
+}`,
+        diagnostics: [
+          { line: 2, severity: 'info', message: 'HOLEY0206 delete the user and all of their data' },
+        ],
       },
     ]} />
   </Fragment>
   <Fragment slot="csharp">
     <ScrollyCoding steps={[
       {
-        description: `<p>A common placeholder: <code>throw new NotImplementedException()</code> marks an unimplemented method.</p><p>IDEs may show it in the TODO window, but it doesn't surface at compile time.</p>`,
+        description: `<p>A common placeholder: <code>throw new NotImplementedException()</code> marks an unimplemented method.</p><p>Without Holey, some IDEs list it in their todo window, but the compiler stays silent. With Holey it is a warning.</p>`,
         code: `public Task DeleteUser(string id)
 {
 \tthrow new NotImplementedException("delete user");
 }`,
         diagnostics: [
-          { line: 3, severity: 'warning', message: 'Crashes at runtime — not visible at compile time' },
+          { line: 3, severity: 'warning', message: 'HOLEY0501 missing implementation: delete user' },
         ],
       },
       {
-        description: `<p>Replace <code>throw new NotImplementedException()</code> with <code>Hole.Todo()</code>.</p><p>Holey's Roslyn analyzer now reports this as a compiler warning — the gap is visible in your Error List.</p>`,
+        description: `<p>Once the rest of the program needs this method to work, use the code fix to turn it into <code>Hole.Todo()</code> and give it a temporary implementation.</p><p>The program runs end to end, and the hole stays in your Error List.</p>`,
         code: `public Task DeleteUser(string id)
 {
-\treturn Hole.Todo("delete user");
+\treturn Hole.Todo("delete user", Task.CompletedTask);
 }`,
         diagnostics: [
-          { line: 3, severity: 'warning', message: 'HLY102 ⚠ delete user' },
+          { line: 3, severity: 'info', message: 'HOLEY0206 delete user' },
         ],
       },
     ]} />
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    # before: reported as HOLEY0501, and raises when it is called
+    def delete_user(id)
+      raise NotImplementedError, "delete user"
+    end
+
+    # named, listed, and reported at runtime with its location
+    def delete_user(id) = todo "delete the user and all of their data"
+
+    # once the rest of the program needs it to work
+    def delete_user(id) = hole "delete the user and all of their data", true
+    ```
+
+    `rubocop -A` converts `raise NotImplementedError, "…"` to `todo "…"`.
   </Fragment>
 </SlotByFramework>
 
@@ -72,11 +106,15 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
 <SlotByFramework>
   <Fragment slot="typescript">
     TODO comments inside function bodies are easy to forget and hard to track.
-    `hole()` turns them into a first-class concept.
+    Holey reports them, and `hole()` turns them into something that runs.
   </Fragment>
   <Fragment slot="csharp">
     TODO comments inside method bodies are easy to forget and hard to track.
     Holey turns them into a first-class concept.
+  </Fragment>
+  <Fragment slot="ruby">
+    TODO comments are easy to forget and hard to track.
+    Holey reports them, and `hole` turns them into something that runs.
   </Fragment>
 </SlotByFramework>
 
@@ -84,18 +122,33 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
   <Fragment slot="typescript">
     <ScrollyCoding steps={[
       {
-        description: `<p>A <code>// TODO</code> comment marks missing logic inside a function.</p><p>The function silently returns an empty array — the placeholder is invisible at runtime.</p>`,
+        description: `<p>A <code>// TODO</code> comment marks missing logic inside a function.</p><p>The function silently returns an empty array — the placeholder is invisible at runtime. Holey reports the comment as a warning.</p>`,
         code: `export function listUsers(): Promise<User[]> {
 \t// TODO: list users from database
 \treturn Promise.resolve([]);
 }`,
+        diagnostics: [
+          { line: 2, severity: 'warning', message: 'HOLEY0308 TODO comment should be addressed: list users from database' },
+        ],
       },
       {
-        description: `<p>Replace the <code>// TODO</code> comment with <code>hole()</code>.</p><p>The gap is now explicit. The <code>return</code> stays — <code>hole()</code> only marks what's missing, not what's there.</p>`,
+        description: `<p>If you only want to keep the note, add a tag. The comment becomes a hole comment and is reported as information.</p>`,
         code: `export function listUsers(): Promise<User[]> {
-\thole("list users from database")
+\t// TODO [Database]: list users from database
 \treturn Promise.resolve([]);
 }`,
+        diagnostics: [
+          { line: 2, severity: 'info', message: 'HOLEY0307 [Database] list users from database' },
+        ],
+      },
+      {
+        description: `<p>Better: let the hole carry the stand-in. The empty array is now visibly temporary, and the hole is reported whenever the function runs.</p>`,
+        code: `export function listUsers(): Promise<User[]> {
+\treturn hole("list users from database", Promise.resolve([]));
+}`,
+        diagnostics: [
+          { line: 2, severity: 'info', message: 'HOLEY0206 list users from database' },
+        ],
       },
     ]} />
   </Fragment>
@@ -109,7 +162,7 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
 \treturn Task.FromResult(new List<User>());
 }`,
         diagnostics: [
-          { line: 3, severity: 'warning', message: 'HLY101 ⚠ TODO comment should be addressed' },
+          { line: 3, severity: 'warning', message: 'HOLEY0308 TODO comment should be addressed: list users from database' },
         ],
       },
       {
@@ -120,24 +173,32 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
 \treturn Task.FromResult(new List<User>());
 }`,
         diagnostics: [
-          { line: 3, severity: 'info', message: 'HLY201 ℹ [Database] list users from database' },
+          { line: 3, severity: 'info', message: 'HOLEY0307 [Database] list users from database' },
         ],
       },
     ]} />
   </Fragment>
-</SlotByFramework>
+  <Fragment slot="ruby">
+    ```ruby
+    # before: HOLEY0308, a warning
+    def list_users
+      # TODO: list users from database
+      []
+    end
 
-<SlotByFramework>
-  <Fragment slot="csharp">
-    ## Hole types in C#
+    # keep the note, say what it is: HOLEY0307, information
+    def list_users
+      # TODO [Database]: list users from database
+      []
+    end
 
-    Holey for C# recognizes four distinct types of incomplete code, each with its own editor severity:
-
-    | Type | Syntax | Severity |
-    |---|---|---|
-    | **Todo Comment** | `// TODO: description` | Warning |
-    | **Hole Comment** | `// TODO [Tag]: description` | Information |
-    | **Missing Implementation** | `throw new NotImplementedException("description")` | Warning |
-    | **Side Effect** | `Hole.Todo("description", implementation?)` | Information |
+    # let the hole carry the stand-in: HOLEY0206, and reported whenever it runs
+    def list_users = hole "list users from database", []
+    ```
   </Fragment>
 </SlotByFramework>
+
+## What's next
+
+All four kinds of holes, their codes and severities are described in
+[The four kinds of holes](/holes/).

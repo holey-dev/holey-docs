@@ -1,12 +1,9 @@
 ---
-const frameworks = [
-  { id: 'typescript', label: 'TypeScript', detail: 'npm package · holey' },
-  { id: 'csharp', label: 'C# / .NET', detail: 'NuGet package · Holey' },
-]
+import { frameworks } from './frameworks'
 ---
 
 <div class="language-picker">
-  <p class="language-picker-prompt">Choose your language to get started:</p>
+  <p class="language-picker-prompt">Choose your language. The code on every page follows your choice.</p>
   <div class="language-picker-cards">
     {frameworks.map(fw => (
       <button class="language-card" data-framework-choice={fw.id}>
@@ -17,20 +14,7 @@ const frameworks = [
   </div>
 </div>
 
-<script>
-  document.querySelectorAll<HTMLElement>('[data-framework-choice]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const value = btn.dataset.frameworkChoice!
-      document.documentElement.dataset.framework = value
-      localStorage.setItem('holey-framework', value)
-      const url = new URL(window.location.href)
-      url.searchParams.set('framework', value)
-      history.replaceState(null, '', url.toString())
-      const select = document.getElementById('framework-select') as HTMLSelectElement | null
-      if (select) select.value = value
-    })
-  })
-</script>
+
 
 <style>
   .language-picker {
@@ -54,7 +38,7 @@ const frameworks = [
     gap: 0.25rem;
     padding: 1rem 1.5rem;
     border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.5rem;
+    border-radius: var(--holey-radius);
     background: var(--sl-color-black);
     color: var(--sl-color-white);
     cursor: pointer;
@@ -76,8 +60,14 @@ const frameworks = [
     color: var(--sl-color-gray-3);
   }
 
-  /* Hide the picker once a framework is chosen */
-  html[data-framework] .language-picker {
-    display: none;
+</style>
+
+<style is:global>
+  html[data-framework="typescript"] .language-card[data-framework-choice="typescript"],
+  html[data-framework="csharp"] .language-card[data-framework-choice="csharp"],
+  html[data-framework="ruby"] .language-card[data-framework-choice="ruby"] {
+    border-color: var(--holey-ink);
+    background: var(--holey-surface);
+    box-shadow: inset 0 -2px 0 var(--holey-rose);
   }
 </style>

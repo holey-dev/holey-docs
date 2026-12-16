@@ -1,0 +1,235 @@
+---
+// A map of technologies on the left: what belongs together sits together.
+// How a hole looks in the chosen one is shown on the right.
+import { codeToHtml } from 'shiki'
+import { CODE_THEMES } from './code-utils'
+import { technologies } from './technologies'
+
+const rendered = await Promise.all(
+  technologies.map(async (tech) => ({
+    ...tech,
+    html: await codeToHtml(tech.code, { lang: tech.lang, themes: CODE_THEMES }),
+    long: tech.code.split('\n').length > 12,
+  }))
+)
+---
+
+<div class="showcase not-content holey-mount" data-showcase>
+  <div class="tk-layout">
+    <div class="tk-map" role="tablist" aria-label="Technologies">
+      {
+        rendered.map((tech, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tech-tab-${tech.id}`}
+            aria-controls={`tech-panel-${tech.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-tech={tech.id}
+            style={`left:${tech.x}%;top:${tech.y}%`}
+          >
+            <span class="tk-icon" set:html={tech.icon} />
+            <span class="tk-name">{tech.name}</span>
+          </button>
+        ))
+      }
+      <a class="tk-add" href="/concepts/specification/" style="left:60%;top:22%">
+        <span aria-hidden="true">+</span> your language
+      </a>
+    </div>
+
+    {
+      rendered.map((tech, i) => (
+        <section
+          class="tk-panel"
+          role="tabpanel"
+          id={`tech-panel-${tech.id}`}
+          aria-labelledby={`tech-tab-${tech.id}`}
+          hidden={i !== 0}
+          data-long={tech.long ? 'true' : 'false'}
+        >
+          <header>
+            <span class="tk-file">{tech.file}</span>
+            <code class="tk-install">{tech.install}</code>
+          </header>
+          <div class="tk-code holey-code" set:html={tech.html} />
+          <footer>
+            {tech.long && (
+              <button type="button" class="tk-more" aria-expanded="false">
+                <span data-more>Show more</span>
+                <span data-less hidden>Show less</span>
+              </button>
+            )}
+            <a href={tech.href}>{tech.cta} <span aria-hidden="true">→</span></a>
+          </footer>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<script is:inline>
+  ;(() => {
+    function init() {
+      document.querySelectorAll('[data-showcase]').forEach((root) => {
+        if (root.dataset.ready) return
+        root.dataset.ready = 'true'
+        const tabs = [...root.querySelectorAll('[role=tab]')]
+        const panels = [...root.querySelectorAll('[role=tabpanel]')]
+
+        function select(index, focus) {
+          tabs.forEach((tab, i) => {
+            tab.setAttribute('aria-selected', String(i === index))
+            tab.tabIndex = i === index ? 0 : -1
+          })
+          panels.forEach((panel, i) => (panel.hidden = i !== index))
+          if (focus) tabs[index].focus()
+        }
+
+        tabs.forEach((tab, i) => {
+          tab.addEventListener('click', () => select(i, false))
+          tab.addEventListener('keydown', (event) => {
+            const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+            if (!step) return
+            event.preventDefault()
+            select((i + step + tabs.length) % tabs.length, true)
+          })
+        })
+
+        root.querySelectorAll('.tk-more').forEach((button) => {
+          button.addEventListener('click', () => {
+            const panel = button.closest('.tk-panel')
+            const open = panel.classList.toggle('open')
+            button.setAttribute('aria-expanded', String(open))
+            button.querySelector('[data-more]').hidden = open
+            button.querySelector('[data-less]').hidden = !open
+          })
+        })
+      })
+    }
+    init()
+    document.addEventListener('astro:page-load', init)
+  })()
+</script>
+
+<style>
+  .tk-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    border: 1px solid var(--holey-line);
+    border-radius: var(--holey-radius);
+    background:
+      radial-gradient(var(--holey-line) 1px, transparent 1px) 0 0 / 16px 16px,
+      color-mix(in srgb, var(--holey-raised) 45%, var(--holey-bg));
+    overflow: clip;
+  }
+  @media (max-width: 50rem) {
+    .tk-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* The map keeps its size; only the panel grows when more code is shown. */
+  .tk-map {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    height: 27rem;
+  }
+  .tk-map button, .tk-add {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem 0.4rem 0.55rem;
+    border: 1px solid var(--holey-line-strong);
+    border-radius: 999px;
+    background: var(--holey-surface);
+    color: var(--holey-ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .tk-map button:hover { border-color: var(--holey-rose); }
+  .tk-map button[aria-selected='true'] { background: var(--holey-ink); border-color: var(--holey-ink); color: var(--holey-bg); }
+  .tk-map button:focus-visible, .tk-add:focus-visible { outline: 2px solid var(--holey-rose); outline-offset: 2px; }
+
+  .tk-icon { display: flex; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+  .tk-icon :global(svg) { width: 100%; height: 100%; }
+
+  .tk-add {
+    padding-inline: 0.7rem;
+    border-style: dashed;
+    background: transparent;
+    color: var(--holey-faint);
+    font-weight: 400;
+    text-decoration: none;
+  }
+  .tk-add:hover { color: var(--holey-ink); border-color: var(--holey-rose); }
+
+  @media (max-width: 50rem) {
+    .tk-map {
+      position: static;
+      height: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.75rem;
+    }
+    .tk-panel { border-inline-start: 0; border-top: 1px solid var(--holey-line); min-height: 0; }
+    .tk-map button, .tk-add { position: static; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tk-map button { transition: none; }
+  }
+
+  .tk-panel { display: flex; flex-direction: column; min-width: 0; min-height: 27rem; background: var(--holey-surface); border-inline-start: 1px solid var(--holey-line); }
+  .tk-panel[hidden] { display: none; }
+  .tk-panel header, .tk-panel footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.75rem;
+  }
+  .tk-panel header { border-bottom: 1px solid var(--holey-line); }
+  .tk-panel footer { border-top: 1px solid var(--holey-line); margin-top: auto; }
+  .tk-file { font-family: var(--__sl-font-mono); color: var(--holey-muted); }
+  .tk-install {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.6875rem;
+    color: var(--holey-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tk-install::before { content: '$ '; opacity: 0.6; }
+
+  .tk-code { position: relative; }
+  .tk-panel[data-long='true']:not(.open) .tk-code { max-height: 21.5rem; overflow: hidden; }
+  .tk-panel[data-long='true']:not(.open) .tk-code::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 4.5rem;
+    background: linear-gradient(to bottom, transparent, var(--holey-surface));
+    pointer-events: none;
+  }
+
+  .tk-more {
+    font: inherit;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--holey-line-strong);
+    background: transparent;
+    color: var(--holey-ink);
+    cursor: pointer;
+  }
+  .tk-more:hover { border-color: var(--holey-rose); }
+  .tk-panel footer a { margin-inline-start: auto; color: var(--holey-ink); font-weight: 500; text-decoration: none; }
+  .tk-panel footer a:hover { color: var(--holey-rose-text); }
+</style>

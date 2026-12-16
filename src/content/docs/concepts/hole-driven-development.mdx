@@ -50,7 +50,7 @@ Instead of:
 
 You write:
 > ```ts
-> await hole("send confirmation email", simulateEmailSend(order))
+> await hole("send the confirmation email", () => simulateEmailSend(order))
 > processPayment(order)
 > ```
 
@@ -59,6 +59,7 @@ The app runs. The payment flow is testable. The email hole is tracked and visibl
 ## The 13 properties of holes
 
 Through analysis of todo comments, functional languages, and creative simulations across many languages, the following properties were identified as the core of what makes holes useful. Holey is built around all 13:
+
 
 | # | Property |
 |---|---|

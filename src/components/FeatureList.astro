@@ -1,0 +1,45 @@
+---
+const features = [
+  ['A program that runs', 'Holes provide stand-in values and effects, so everything around them can be tried, tested and shown.'],
+  ['A list that keeps itself', 'Every hole is reported in the editor and the build: todo comments, tagged comments, missing implementations, stand-ins.'],
+  ['Hints from the types', 'Holey knows which type a hole needs and suggests what is already in scope and fits.'],
+  ['Holes that ask', 'A hole can pause the program and let a person provide its value: in the Sidecar, the terminal or the page.'],
+  ['A gate before release', 'In a release build every hole is a warning. Prototype code does not reach production by accident.'],
+  ['One idea, many places', 'The same kinds, codes and protocol in every language, in markup and styles, and in conversations with Claude.'],
+]
+---
+
+<ol class="features not-content">
+  {features.map(([title, text], i) => (
+    <li>
+      <span class="holey-label">{String(i + 1).padStart(2, '0')}</span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--holey-line);
+  }
+  @media (max-width: 50rem) {
+    .features { grid-template-columns: minmax(0, 1fr); }
+  }
+  .features li {
+    margin: 0;
+    padding: 1.4rem 1.4rem 1.6rem 0;
+    border-bottom: 1px solid var(--holey-line);
+  }
+  .features li:not(:nth-child(3n + 1)) { padding-inline-start: 1.4rem; border-inline-start: 1px solid var(--holey-line); }
+  @media (max-width: 50rem) {
+    .features li:not(:nth-child(3n + 1)) { padding-inline-start: 0; border-inline-start: 0; }
+  }
+  .features h3 { margin: 0.5rem 0 0.35rem; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--holey-ink); }
+  .features p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--holey-muted); }
+</style>

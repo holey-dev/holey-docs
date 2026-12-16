@@ -1,0 +1,195 @@
+---
+title: Checklists and release builds
+description: See every hole while you write, and keep prototype code out of production.
+---
+
+import SlotByFramework from '../../components/SlotByFramework.astro'
+
+Holes are only useful if they cannot be overlooked. Holey reports them where you already look:
+in the editor, in the build output and in CI.
+
+## In the editor
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    `eslint-plugin-holey` reports holes in every editor that runs ESLint.
+
+    ```sh
+    npm install --save-dev eslint-plugin-holey
+    ```
+
+    ```js
+    // eslint.config.js
+    import holey from "eslint-plugin-holey";
+
+    const release = process.env.HOLEY_MODE === "release";
+    export default [release ? holey.configs.release : holey.configs.recommended];
+    ```
+
+    | Rule | Reports | Suggestions |
+    |---|---|---|
+    | `holey/todo-comment` | `HOLEY0308` | mark as `[Refactor]` / `[Idea]`, convert to `hole("…")` |
+    | `holey/hole-comment` | `HOLEY0307` | — |
+    | `holey/not-implemented` | `HOLEY0501` | convert to `todo("…")` |
+    | `holey/hole` | `HOLEY0206` | fill the hole with its temporary implementation |
+    | `holey/description` | `HOLEY0404`, `HOLEY0422` | — |
+
+    ESLint knows warnings and errors, but no information level. `recommended` therefore reports
+    what is a warning during development; `release` reports every hole. To see hole comments
+    and `hole()` calls as hints in VS Code, use `holey.configs.all` and add this to your settings:
+
+    ```json
+    "eslint.rules.customizations": [{ "rule": "holey/hole*", "severity": "info" }]
+    ```
+  </Fragment>
+  <Fragment slot="csharp">
+    The `Holey` NuGet package ships Roslyn analyzers, so holes appear in Visual Studio, Rider
+    and VS Code without a plug-in, and in the output of `dotnet build`.
+
+    | Diagnostic | Reports | Code fix |
+    |---|---|---|
+    | `HOLEY0308` | todo comments | tag as `[Refactor]` / `[Idea]`, convert to `Hole.Todo("…")` |
+    | `HOLEY0307` | hole comments | — |
+    | `HOLEY0501` | `throw new NotImplementedException(…)` | convert to `Hole.Todo("…")` |
+    | `HOLEY0206` | `Hole.Todo(…)` | fill the hole with its temporary implementation |
+    | `HOLEY0404`, `HOLEY0422` | missing or non-constant descriptions | — |
+
+    Keywords and tags are configured in `.editorconfig`:
+
+    ```ini
+    [*.cs]
+    holey.keywords = TODO, FIXME
+    holey.tags = Refactor, Idea, Beautify
+    ```
+
+    The package also contains a source generator. It lists every hole of the assembly in a
+    generated `Holes.g.cs`, so `Holes.All` and the Sidecar know about holes before they run.
+  </Fragment>
+  <Fragment slot="ruby">
+    The gem ships RuboCop cops, so holes appear in every editor that runs RuboCop.
+
+    ```yaml
+    # .rubocop.yml
+    require:
+      - holey/rubocop
+    ```
+
+    | Cop | Reports | Autocorrect (`-A`) |
+    |---|---|---|
+    | `Holey/TodoComment` | `HOLEY0308` | tag as `[Refactor]` |
+    | `Holey/HoleComment` | `HOLEY0307` | — |
+    | `Holey/NotImplemented` | `HOLEY0501` | convert `raise NotImplementedError` to `todo "…"` |
+    | `Holey/Hole` | `HOLEY0206` | — |
+    | `Holey/Description` | `HOLEY0404`, `HOLEY0422` | — |
+  </Fragment>
+</SlotByFramework>
+
+## On the command line
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    `@holey/analyzer` uses the TypeScript compiler, so it knows the type of every hole.
+
+    ```console
+    $ npx holey --fits
+    src/checkout.ts
+      22:4   ⚠ todo     decide whether prices are stored in cents  HOLEY0308
+      23:4   ℹ comment  [Refactor] move the shipping rules into their own module  HOLEY0307
+      31:30  ℹ hole     load the customer from the session store  → Customer  HOLEY0206
+               fits: guest
+      59:10  ⚠ missing  calculate the refund for a returned order  → number  HOLEY0501
+               fits: baseFee(carrier)
+
+    12 holes · 0 errors, 2 warnings, 10 infos
+    ```
+
+    `→ Customer` is the type an implementation has to have. With `--fits`, Holey lists what is
+    already in scope and has that type: variables, their properties, and functions that return
+    it. This is the compiler acting as your lab assistant.
+
+    | Option | Effect |
+    |---|---|
+    | `--release` | apply release severities; exit with 1 while a hole is left |
+    | `--fits` | show what would fit into each hole |
+    | `--format markdown` | a task list for a pull request or an issue |
+    | `--format sarif` | SARIF 2.1.0 for code scanning |
+    | `--format manifest` | `holes.json`, which the runtime can register |
+    | `--kind`, `--tag` | filter by kind (`todo`, `comment`, `missing`, `hole`) or tag |
+  </Fragment>
+  <Fragment slot="csharp">
+    ```console
+    $ dotnet build
+    Checkout.cs(22,5): warning HOLEY0308: TODO comment should be addressed: decide whether prices are stored in cents
+    Checkout.cs(59,9): warning HOLEY0501: missing implementation: calculate the refund for a returned order
+    ```
+
+    Informational diagnostics (`HOLEY0206`, `HOLEY0307`) show up in the error list of the IDE.
+    A release build (`-c Release`) reports them as warnings.
+  </Fragment>
+  <Fragment slot="ruby">
+    ```console
+    $ bundle exec holey
+    checkout.rb
+      4:5   ℹ comment  [Idea] validate the cart  HOLEY0307
+      6:14  ℹ hole     read the tax rate for the customer's country  HOLEY0206
+      7:14  ⚠ missing  calculate shipping for the chosen carrier  HOLEY0501
+
+    3 holes · 0 errors, 1 warnings, 2 infos
+    ```
+
+    Ruby has no static types, so the Ruby checklist shows no expected types and no hole fits.
+
+    | Option | Effect |
+    |---|---|
+    | `--release` | apply release severities; exit with 1 while a hole is left |
+    | `--format markdown` | a task list for a pull request or an issue |
+    | `--format sarif` | SARIF 2.1.0 for code scanning |
+    | `--format manifest` | `holes.json`, which the runtime can register |
+    | `--kind`, `--tag` | filter by kind or tag |
+  </Fragment>
+</SlotByFramework>
+
+## Release builds
+
+A prototype may be full of holes; a release must not contain any by accident. Holey raises
+every hole to a **warning** in release mode and leaves the decision to fail the build to the
+switch your tool chain already has.
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    ```sh
+    npx holey --release
+    HOLEY_MODE=release npx eslint . --max-warnings 0
+    ```
+
+    At runtime, `NODE_ENV=production` makes the console reporter warn whenever a hole is
+    reached, and `configure({ strict: true })` makes reaching a hole throw.
+  </Fragment>
+  <Fragment slot="csharp">
+    ```xml
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+      <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+    ```
+
+    ```sh
+    dotnet build -c Release
+    ```
+
+    Holey treats an optimized compilation as a release build. Override this with
+    `holey.mode = release` in `.editorconfig` or `<HoleyMode>release</HoleyMode>` in the
+    project file.
+  </Fragment>
+  <Fragment slot="ruby">
+    ```sh
+    bundle exec holey --release
+    HOLEY_MODE=release bundle exec rubocop --fail-level warning
+    ```
+
+    At runtime, `RAILS_ENV=production` (or `RACK_ENV`, `APP_ENV`, `HOLEY_MODE=release`) makes the
+    console reporter warn whenever a hole is reached, and `Holey.configure(strict: true)` makes
+    reaching a hole raise.
+  </Fragment>
+</SlotByFramework>
+
+Holes that are meant to ship stay possible: a warning can be acknowledged, an error cannot.

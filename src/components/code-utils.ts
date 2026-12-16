@@ -1,5 +1,8 @@
 import { codeToHtml } from 'shiki'
 
+/** Muted syntax colours that sit well next to rose and leaf green. */
+export const CODE_THEMES = { light: 'vitesse-light', dark: 'vitesse-dark' } as const
+
 export interface Diagnostic {
   line: number
   severity: 'error' | 'warning' | 'info'
@@ -15,8 +18,8 @@ export interface Step {
 
 export const SEVERITY_ICON: Record<Diagnostic['severity'], string> = {
   error: '✕',
-  warning: '⚠',
-  info: 'ℹ',
+  warning: '⚠\uFE0E',
+  info: '◌',
 }
 
 export function changedLines(before: string, after: string): Set<number> {
@@ -39,7 +42,7 @@ export async function renderStep(
   const diagMap = new Map(diagnostics.map((d) => [d.line, d]))
   const html = await codeToHtml(code, {
     lang,
-    themes: { light: 'github-light', dark: 'github-dark' },
+    themes: CODE_THEMES,
     transformers: [
       {
         line(node, line) {

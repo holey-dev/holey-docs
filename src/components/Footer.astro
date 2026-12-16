@@ -1,0 +1,33 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro'
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+---
+
+<Default><slot /></Default>
+
+<div class="site-footer not-content">
+  <span>Holey · Hole-Driven Development</span>
+  <span class="site-footer-right">
+    <a href="/concepts/hole-driven-development/">Concept</a>
+    <a href="/concepts/specification/">Specification</a>
+    <ThemeSelect />
+  </span>
+</div>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--holey-line);
+    font-size: 0.8125rem;
+    color: var(--holey-faint);
+  }
+  .site-footer-right { display: flex; align-items: center; gap: 1.25rem; }
+  .site-footer a { color: var(--holey-muted); text-decoration: none; }
+  .site-footer a:hover { color: var(--holey-ink); }
+</style>

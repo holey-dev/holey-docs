@@ -1,0 +1,45 @@
+---
+title: Why a Monstera?
+description: The leaf in the logo has holes on purpose. So does your program.
+---
+
+import { Image } from 'astro:assets'
+import monstera from '../../../assets/monstera.png'
+
+<Image src={monstera} alt="A Monstera leaf with its characteristic holes" width={220} class="monstera-figure" />
+
+The leaf in the logo belongs to *Monstera deliciosa*, a climbing plant from the rainforests of
+Central America. You know it from living rooms: it is the one with the holes.
+
+Those holes are not damage. Nothing has eaten the leaf. The plant grows them on purpose, and
+that makes it the best picture we know for a program that is unfinished on purpose.
+
+## The holes are part of the design
+
+A young Monstera has small, closed leaves. Holes appear as the plant grows up, and botanists
+have several explanations for what they are good for. Three of them describe hole-driven
+development surprisingly well.
+
+| A Monstera leaf | A program with holes |
+|---|---|
+| **Covers more area with the same material.** A leaf with holes spans a larger surface than a closed leaf of the same mass, so it catches more of the rare flecks of sunlight that reach the forest floor. | **Covers the whole feature with a fraction of the work.** You write the path from the first click to the final result, and leave out what you do not know yet. Feedback arrives while there is still time to react to it. |
+| **Lets light through to the leaves below.** | **Lets feedback through to the rest of the program.** The code behind a hole can already run, be tested and be shown to people, instead of waiting in the dark for a dependency. |
+| **Lets wind and rain pass.** A closed leaf of that size would tear. | **Lets change pass.** A decision that has not been made is a hole, not a guess cast in code. When requirements move, there is less to tear down. |
+| **Is a working leaf.** It photosynthesizes with its holes, not despite them. | **Is a working program.** It compiles, runs and can be demonstrated, with its holes. |
+
+## Where the picture ends
+
+A Monstera grows *more* holes as it matures. Software goes the other way: a prototype starts
+with many holes, and every one of them is filled, or deliberately kept, before a release.
+
+What stays true in both directions: you can tell at a glance where the holes are. Holey's job
+is to make that as obvious in code, markup, stylesheets and conversations as it is on the leaf.
+
+## Three places where holes grow
+
+- **In code** — todo comments, hole comments, missing implementations and side-effect holes, for
+  [TypeScript and JavaScript](/learn/typescript/), [C#](/learn/csharp/) and [Ruby](/learn/ruby/).
+- **In markup and styles** — the [`<holey-hole>` element](/learn/html/) and the
+  [`hole()` function for CSS](/learn/css/).
+- **In conversations** — the open tasks, decisions, ideas and unknowns in what an AI assistant
+  tells you, collected by [Holey for Claude Code](/claude/).

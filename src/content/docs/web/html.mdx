@@ -1,0 +1,72 @@
+---
+title: Holes in HTML
+description: The <holey-hole> element and todo comments in markup.
+sidebar:
+  badge: { text: Experimental, variant: caution }
+---
+
+Markup has holes too: the pricing table that waits for the billing service, the carousel
+nobody has designed yet. `@holey/html` gives them the same four kinds as code.
+
+```html
+<!-- TODO: replace the title with the shop name from the CMS -->
+<!-- TODO [Idea]: add a dark colour scheme -->
+
+<holey-hole description="pricing table from the billing service">
+  <table>…temporary markup…</table>
+</holey-hole>
+
+<holey-hole description="customer reviews carousel"></holey-hole>
+
+<holey-hole description="payment form" missing></holey-hole>
+```
+
+| Markup | Kind | Code |
+|---|---|---|
+| `<!-- TODO: … -->` | todo comment | `HOLEY0308` |
+| `<!-- TODO [Tag]: … -->` | hole comment | `HOLEY0307` |
+| `<holey-hole description="…">markup</holey-hole>` | side-effect hole with a temporary implementation | `HOLEY0206` |
+| `<holey-hole description="…"></holey-hole>` | side-effect hole without one | `HOLEY0206` |
+| `<holey-hole description="…" missing>` | missing implementation | `HOLEY0501` |
+
+## The element
+
+```html
+<script type="module">import "@holey/html/element";</script>
+```
+
+- The children are the temporary implementation. The element is `display: contents`, so
+  wrapping markup in a hole never changes the layout.
+- During development the temporary markup gets a dashed outline, an empty hole shows a
+  placeholder with its description, and a `missing` hole shows a red one. The placeholder is
+  hidden from assistive technology.
+- `<html data-holey="off">` removes all marks.
+- `tag="Billing"` categorizes a hole.
+
+Every hole announces itself with a `holey:event` DOM event that carries the same information
+as a hole in code. The [overlay](/interactive-holes/#who-answers) listens for it, so holes in
+markup and holes in scripts end up in one list:
+
+```js
+import { showOverlay } from "holey/overlay";
+showOverlay();
+```
+
+## The checklist
+
+```console
+$ npx holey-html src
+src/index.html:23:10  warning  HOLEY0308  Todo comment should be addressed: replace the page title
+src/index.html:24:10  info     HOLEY0307  [Idea] add a dark colour scheme
+src/index.html:28:7   info     HOLEY0206  [Billing] pricing table from the billing service
+
+$ npx holey-html --release src    # exits with 1 while holes are left
+```
+
+## Open questions
+
+- A hole in markup does not know its source position at runtime. A build step could stamp
+  `data-holey-location` onto the element.
+- Component formats — Astro, Vue, Svelte, JSX — deserve wrappers that render nothing but
+  their children in release builds.
+- Should a `missing` hole be hidden, or fail the build, in release mode?

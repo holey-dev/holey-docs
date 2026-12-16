@@ -1,138 +1,194 @@
 ---
 title: API Reference
-description: Complete reference for hole() and Hole.Todo().
+description: Complete reference for hole, todo and Hole.Todo in TypeScript, C# and Ruby, with configuration, reporters and extensions.
 ---
 
 import SlotByFramework from '../../components/SlotByFramework.astro'
 
-## Installation
-
-<SlotByFramework>
-  <Fragment slot="typescript">
-    ```sh
-    npm install holey
-    ```
-  </Fragment>
-  <Fragment slot="csharp">
-    ```sh
-    dotnet add package Holey
-    ```
-  </Fragment>
-</SlotByFramework>
-
 <SlotByFramework>
   <Fragment slot="typescript">
     ## `hole()`
+
+    ```ts
+    function hole(description: string): void;
+    function hole<T>(description: string, implementation: (context: HoleContext) => T): T;
+    function hole<T>(description: string, implementation: T): T;
+    ```
+
+    Marks an incomplete part of the program. It reports that it was reached and then behaves
+    like its temporary implementation.
+
+    | Parameter | Description |
+    |---|---|
+    | `description` | What has to be done here. A string literal. |
+    | `implementation` | Optional stand-in: a value, a promise, or a function that is called when the hole is reached. |
+
+    | Implementation | Returns | Hole type |
+    |---|---|---|
+    | none | `undefined`; execution continues | `EmptyEffect` |
+    | a value | the value | `Value` |
+    | `() => value` | the result | `LazyValue` |
+    | a promise | a promise with the same outcome | `AsyncValue` |
+    | `() => promise` | a promise with the same outcome | `LazyAsyncValue` |
+    | a function that returns nothing | `undefined` | `Effect`, `LazyAsyncEffect` |
+    | `(context) => …` | the result | `ValueFromExtension`, `EffectFromExtension`, … |
+
+    A function is always called. To provide a function *as the value*, wrap it:
+    `hole("pick a handler", () => handler)`.
   </Fragment>
   <Fragment slot="csharp">
     ## `Hole.Todo()`
-  </Fragment>
-</SlotByFramework>
-
-Marks an incomplete part of the program with a description. Optionally accepts a temporary implementation to keep the program running.
-
-### Parameters
-
-<SlotByFramework>
-  <Fragment slot="typescript">
-    | Parameter | Type | Description |
-    |---|---|---|
-    | `description` | `string` | What this hole represents or what needs to be done here |
-    | `implementation` | `T \| (() => T) \| Promise<T> \| (() => Promise<T>)` | Optional temporary stand-in |
-
-    If no `implementation` is provided, the return type is `never` — compatible with any position in your code.
-  </Fragment>
-  <Fragment slot="csharp">
-    | Parameter | Type | Description |
-    |---|---|---|
-    | `description` | `string` | What this hole represents or what needs to be done here |
-    | `implementation` | `TValue`, `Func<TValue>`, `Task<TValue>`, or `Func<Task<TValue>>` | Optional temporary stand-in |
-
-    C# exposes multiple overloads rather than a single generic signature:
 
     ```csharp
-    Hole.Todo(string description)
+    void         Hole.Todo(string description)
     TValue       Hole.Todo<TValue>(string description, TValue value)
-    TValue       Hole.Todo<TValue>(string description, Func<TValue> factory)
-    Task<TValue> Hole.Todo<TValue>(string description, Task<TValue> task)
-    Task<TValue> Hole.Todo<TValue>(string description, Func<Task<TValue>> factory)
-    Task         Hole.Todo(string description, Task task)
+    TValue       Hole.Todo<TValue>(string description, Func<TValue> lazyValue)
+    Task<TValue> Hole.Todo<TValue>(string description, Task<TValue> asyncValue)
+    Task<TValue> Hole.Todo<TValue>(string description, Func<Task<TValue>> lazyAsyncValue)
+    void         Hole.Todo(string description, Action effect)
+    Task         Hole.Todo(string description, Task asyncEffect)
+    Task         Hole.Todo(string description, Func<Task> lazyAsyncEffect)
+    TValue       Hole.Todo<TValue>(string description, ValueProvider<TValue> extension)
+    void         Hole.Todo(string description, EffectProvider extension)
     ```
+
+    Marks an incomplete part of the program. It reports that it was reached and then behaves
+    like its temporary implementation.
+
+    | Parameter | Description |
+    |---|---|
+    | `description` | What has to be done here. A string literal. |
+    | second argument | Optional stand-in. Its type selects the overload: a hole either **provides a value** or **runs an effect**, eagerly, lazily or asynchronously. |
+
+    Every overload has further optional parameters marked with `[CallerFilePath]`,
+    `[CallerLineNumber]`, `[CallerMemberName]` and `[CallerArgumentExpression]`. The compiler
+    fills them in; do not pass them yourself.
+  </Fragment>
+  <Fragment slot="ruby">
+    ## `hole`
+
+    ```ruby
+    hole(description)                     # => nil
+    hole(description, value)              # => value
+    hole(description) { ... }             # => the result of the block
+    hole(description) { |hole| ... }      # => the result of the block, which receives the hole
+    ```
+
+    Marks an incomplete part of the program. It reports that it was reached and then behaves
+    like its temporary implementation.
+
+    | Parameter | Description |
+    |---|---|
+    | `description` | What has to be done here. A string literal. |
+    | second argument or block | Optional stand-in: a value, or a block that is called when the hole is reached. |
+
+    | Implementation | Returns | Hole type |
+    |---|---|---|
+    | none | `nil`; execution continues | `EmptyEffect` |
+    | a value | the value | `Value` |
+    | a block | its result | `LazyValue`, or `Effect` if the result is `nil` |
+    | a block that returns a `Thread` | the thread | `LazyAsyncValue` |
+    | a block with a parameter | its result | `ValueFromExtension`, `EffectFromExtension` |
+
+    `require "holey"` defines `hole` and `todo` as private methods of `Kernel`. With
+    `require "holey/core"` they are only available as `Holey.hole` and `Holey.todo`.
   </Fragment>
 </SlotByFramework>
 
-### Marking an unimplemented function
+### An empty hole
 
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    function deleteAccount(userId: string): Promise<void> {
-      return hole("delete account and all associated data")
-    }
-    ```
-    Calling this throws `HoleNotImplementedError: delete account and all associated data`.
-  </Fragment>
-  <Fragment slot="csharp">
-    ```csharp
-    public Task DeleteAccount(string userId)
-    {
-        return Hole.Todo("delete account and all associated data");
-    }
-    ```
-    Calling this throws `HoleNotImplementedException: delete account and all associated data`.
-  </Fragment>
-</SlotByFramework>
-
-### Providing a constant fallback
-
-<SlotByFramework>
-  <Fragment slot="typescript">
-    ```ts
-    const config = hole("load config from remote", { timeout: 5000, retries: 3 })
+    hole("validate the incoming data");
     ```
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
-    var config = Hole.Todo("load config from remote", new Config { Timeout = 5000, Retries = 3 });
+    Hole.Todo("validate the incoming data");
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    hole "validate the incoming data"
     ```
   </Fragment>
 </SlotByFramework>
 
-### Providing a lazy fallback
+Reported, and nothing else happens. Compared to a todo comment it can be inspected at runtime.
+
+### A value
 
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    const apiKey = hole("read API_KEY from secrets manager", () => process.env.API_KEY ?? "")
+    const config = hole("load the configuration from the remote service", { timeout: 5000, retries: 3 });
     ```
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
-    var apiKey = Hole.Todo(
-        "read API_KEY from secrets manager",
-        () => Environment.GetEnvironmentVariable("API_KEY")
-    );
+    var config = Hole.Todo("load the configuration from the remote service", new Config(Timeout: 5000, Retries: 3));
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    config = hole "load the configuration from the remote service", { timeout: 5000, retries: 3 }
     ```
   </Fragment>
 </SlotByFramework>
 
-### Async holes
+### A lazy value
 
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    const user = await hole("fetch user from database", async () => {
-      return { id: "1", name: "Alice" }
-    })
+    const apiKey = hole("read the API key from the secrets manager", () => process.env.API_KEY ?? "");
     ```
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
-    var user = await Hole.Todo(
-        "fetch user from database",
-        Task.FromResult(new User { Id = 1, Name = "Alice" })
-    );
+    var apiKey = Hole.Todo("read the API key from the secrets manager", () => Environment.GetEnvironmentVariable("API_KEY"));
     ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    api_key = hole("read the API key from the secrets manager") { ENV.fetch("API_KEY", "") }
+    ```
+  </Fragment>
+</SlotByFramework>
+
+The function runs when the hole is reached, not when the line is evaluated for other reasons.
+Combine it with a fake data library to get values that differ from run to run.
+
+### Asynchronous holes
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    ```ts
+    const user = await hole("fetch the user from the database", async () => ({ id: "1", name: "Ada" }));
+    await hole("send the confirmation mail", () => sleep(500));
+    ```
+
+    The promise keeps its outcome. Holey reports when it starts and when it completes, fails,
+    or is aborted (an `AbortError`).
+  </Fragment>
+  <Fragment slot="csharp">
+    ```csharp
+    var user = await Hole.Todo("fetch the user from the database", Task.FromResult(new User(1, "Ada")));
+    await Hole.Todo("send the confirmation mail", Task.Delay(500));
+    ```
+
+    The task keeps its outcome. Holey reports when it starts and when it completes, fails, or
+    is canceled.
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    payment = hole("charge the card") { Thread.new { gateway.charge(order) } }
+    payment.value   # waits for the result
+    ```
+
+    Asynchronous means `Thread` in Ruby. Holey reports when the thread starts and when it
+    completes or fails.
   </Fragment>
 </SlotByFramework>
 
@@ -141,19 +197,67 @@ Marks an incomplete part of the program with a description. Optionally accepts a
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    const result = await hole(
-      "process payment",
-      hole("select payment provider", stripeProvider).charge(order)
-    )
+    const shipping = hole("calculate the shipping costs", () => baseFee + hole("add the surcharge for bulky items", 0));
     ```
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
-    var result = await Hole.Todo(
-        "process payment",
-        Hole.Todo("select payment provider", stripeProvider).ChargeAsync(order)
-    );
+    var shipping = Hole.Todo("calculate the shipping costs", () => baseFee + Hole.Todo("add the surcharge for bulky items", 0m));
     ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    shipping = hole("calculate the shipping costs") { base_fee + hole("add the surcharge for bulky items", 0) }
+    ```
+  </Fragment>
+</SlotByFramework>
+
+---
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    ## `todo()`
+
+    ```ts
+    function todo(description: string): never;
+    class NotImplementedError extends Error { readonly hole?: HoleInformation }
+    ```
+
+    Marks a missing implementation: reports the hole, then throws a `NotImplementedError`.
+    Because it returns `never`, it fits wherever a value is expected.
+
+    ```ts
+    function refund(order: Order): number {
+      return todo("calculate the refund for a returned order");
+    }
+    ```
+
+    `throw new NotImplementedError("…")` is equivalent for the tools, but is not reported at
+    runtime before it is thrown.
+  </Fragment>
+  <Fragment slot="csharp">
+    ## `NotImplementedException`
+
+    Holey does not add a type for missing implementations: `System.NotImplementedException`
+    already exists, and IDEs generate it. Holey reports every `throw new NotImplementedException(…)`
+    as `HOLEY0501`.
+  </Fragment>
+  <Fragment slot="ruby">
+    ## `todo`
+
+    ```ruby
+    todo(description)   # raises Holey::NotImplemented < NotImplementedError
+    ```
+
+    Marks a missing implementation: reports the hole, then raises. The error carries the hole as
+    `error.hole`.
+
+    ```ruby
+    def refund(order) = todo "calculate the refund for a returned order"
+    ```
+
+    `raise NotImplementedError, "…"` is equivalent for the tools, but is not reported at runtime
+    before it is raised.
   </Fragment>
 </SlotByFramework>
 
@@ -164,108 +268,195 @@ Marks an incomplete part of the program with a description. Optionally accepts a
 <SlotByFramework>
   <Fragment slot="typescript">
     ```ts
-    import { configure } from 'holey'
+    import { configure, consoleReporter, holes } from "holey";
 
     configure({
-      onHole: (info) => {
-        console.warn(`[hole] ${info.description} (${info.file}:${info.line})`)
-      },
-      mode: 'warn', // 'warn' | 'throw' | 'silent'
-    })
+      reporters: [consoleReporter({ verbose: true })],
+      mode: "development",
+      strict: false,
+    });
     ```
 
-    | Option | Type | Default | Description |
-    |---|---|---|---|
-    | `mode` | `'warn' \| 'throw' \| 'silent'` | `'warn'` | What happens when a hole without an implementation is reached |
-    | `onHole` | `(info: HoleInfo) => void` | `undefined` | Called every time any hole is evaluated |
+    | Option | Default | Description |
+    |---|---|---|
+    | `reporters` | `[consoleReporter()]` | Replaces all reporters. `[]` silences Holey. |
+    | `mode` | `"release"` if `NODE_ENV=production` or `HOLEY_MODE=release`, else `"development"` | In release mode the console reporter warns. |
+    | `strict` | `false` | Reaching any hole throws a `HoleEncounteredError`. |
+
+    | Function | Description |
+    |---|---|
+    | `holes.use(reporter)` | Adds a reporter. Returns a function that removes it. |
+    | `holes.register(manifest)` | Makes statically known holes available, e.g. the output of `holey --format manifest`. |
+    | `holes.list()` | Every known hole and how often it was reached. |
   </Fragment>
   <Fragment slot="csharp">
     ```csharp
     Holes
         .UseLoggerFactory(loggerFactory)
-        .UseReporting(reporter => reporter.OnHoleEncountered(info => Console.WriteLine(info)))
+        .UseReporting(reporter => reporter.OnHoleEncountered(hole => Console.WriteLine($"◌ {hole.Description}")))
         .UseExtensions(extensions => extensions.AddSidecar());
     ```
 
     | Method | Description |
     |---|---|
-    | `.UseLoggerFactory(factory)` | Route Holey's internal logs through .NET's `ILoggerFactory` |
-    | `.UseReporting(configure)` | Register runtime reporters for hole events |
-    | `.UseExtensions(configure)` | Register extensions such as the Sidecar application |
+    | `UseLoggerFactory(factory)` | Routes Holey's own log messages through `Microsoft.Extensions.Logging`. |
+    | `UseReporting(configure)` | Subscribes to what holes do at runtime. |
+    | `UseExtensions(configure)` | Registers extensions such as the Sidecar. |
   </Fragment>
-</SlotByFramework>
+  <Fragment slot="ruby">
+    ```ruby
+    Holey.configure(
+      reporters: [Holey.console_reporter(verbose: true)],
+      mode: :development,
+      strict: false,
+    )
+    ```
 
----
-
-## Hole metadata
-
-<SlotByFramework>
-  <Fragment slot="typescript">
-    | Field | Type | Description |
+    | Option | Default | Description |
     |---|---|---|
-    | `description` | `string` | The hole's description string |
-    | `file` | `string` | Source file path |
-    | `line` | `number` | Line number of the hole call |
-    | `hasImplementation` | `boolean` | Whether a temporary implementation was provided |
+    | `reporters` | the console reporter | Replaces all reporters. `[]` silences Holey. |
+    | `mode` | `:release` if `HOLEY_MODE=release`, or `RAILS_ENV`, `RACK_ENV` or `APP_ENV` is `production` | In release mode the console reporter warns. |
+    | `strict` | `false` | Reaching any hole raises a `Holey::HoleEncounteredError`. |
+
+    | Method | Description |
+    |---|---|
+    | `Holey.holes.use { \|event\| … }` | Adds a reporter. Returns a proc that removes it. |
+    | `Holey.holes.register("holes.json")` | Makes statically known holes available, e.g. the output of `holey --format manifest`. |
+    | `Holey.holes.list` | Every known hole and how often it was reached. |
+  </Fragment>
+</SlotByFramework>
+
+## Reporters
+
+A reporter makes holes visible at runtime — in the console, as a toast, in the Sidecar.
+Reporting is not logging: logging tells you what Holey does internally.
+
+| Event | When | Carries |
+|---|---|---|
+| `HoleEncountered` | a hole is reached, before it runs | the hole |
+| `ProvideHappened` | a hole provided a value | the hole, the value |
+| `EffectHappened` | a hole ran an effect, or was empty | the hole |
+| `AsyncProvideStarted`, `…Completed`, `…Faulted`, `…Canceled` | life cycle of an asynchronous value | the hole, an id, the value or the error message |
+| `AsyncEffectStarted`, `…Completed`, `…Faulted`, `…Canceled` | life cycle of an asynchronous effect | the hole, an id, the error message |
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    ```ts
+    import { holes, type HoleEvent } from "holey";
+
+    holes.use((event: HoleEvent) => {
+      if (event.type === "HoleEncountered") showToast(`Not finished yet: ${event.information.description}`);
+    });
+    ```
   </Fragment>
   <Fragment slot="csharp">
-    Holey for C# collects hole metadata at both compile time (via Roslyn analyzers and source generators) and runtime (via `CallerFilePath`, `CallerLineNumber`, and stack frames):
+    ```csharp
+    Holes.UseReporting(reporter => reporter
+        .OnHoleEncountered(hole => ShowToast($"Not finished yet: {hole.Description}"))
+        .On(holeEvent => telemetry.Track(holeEvent)));   // every event
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    Holey.holes.use do |event|
+      show_toast "Not finished yet: #{event.information.description}" if event.type == "HoleEncountered"
+    end
+    ```
+  </Fragment>
+</SlotByFramework>
 
-    | Field | Source | Description |
+## Hole information
+
+What Holey knows about a hole, at compile time and at runtime.
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    | Field | Description | Known from |
     |---|---|---|
-    | `Description` | Runtime | The hole's description string |
-    | `Location.FilePath` | Compile-time | Source file path |
-    | `Location.LineNumber` | Compile-time | Line number |
-    | `Location.ColumnNumber` | Runtime (stack frame, debug only) | Column number |
-    | `ExpressionLiteral` | Compile-time | Source text of the implementation expression |
-    | `ReturnType` | Compile-time | Type of the value the hole returns |
-  </Fragment>
-</SlotByFramework>
+    | `type` | the kind of hole, e.g. `LazyValue` | analyzer; refined at runtime |
+    | `description` | the description | source |
+    | `location` | `filePath`, `lineNumber`, `columnNumber` (1-based) | stack trace, or the build plugin |
+    | `callerInformation` | enclosing function and class | stack trace, analyzer |
+    | `expressionLiteral` | source text of the temporary implementation | analyzer, build plugin |
+    | `expressionType`, `returnType` | types of the implementation and of the hole | analyzer |
+    | `todoCommentType` | the tag of a hole comment | analyzer |
 
----
+    `@holey/analyzer/vite` passes location and source text to `hole()` at build time, so they
+    are exact even after transpilation:
 
-## Errors
-
-<SlotByFramework>
-  <Fragment slot="typescript">
-    `HoleNotImplementedError` is thrown when a hole without an implementation is reached at runtime:
-
-    ```
-    HoleNotImplementedError: delete account and all associated data
-      at hole (holey/index.js:12:11)
-      at deleteAccount (src/users.ts:42:10)
+    ```ts
+    // vite.config.ts
+    import holey from "@holey/analyzer/vite";
+    export default defineConfig({ plugins: [holey()] });
     ```
   </Fragment>
   <Fragment slot="csharp">
-    `HoleNotImplementedException` is thrown when an empty `Hole.Todo()` is reached at runtime:
+    | Field | Description | Known from |
+    |---|---|---|
+    | `Type` | the kind of hole, e.g. `LazyValue` | overload |
+    | `Description` | the description | source |
+    | `Location` | `FilePath`, `LineNumber`, `ColumnNumber` | caller attributes; column from the source generator or, in debug builds, the stack frame |
+    | `CallerInformation` | enclosing member and type | `[CallerMemberName]`, source generator |
+    | `ExpressionLiteral` | source text of the temporary implementation | `[CallerArgumentExpression]` |
+    | `ExpressionType`, `ReturnType` | types of the implementation and of the hole | source generator |
 
-    ```
-    Holey.HoleNotImplementedException: delete account and all associated data
-       at Holey.Hole.Todo(String description) in Hole.cs:line 18
-       at UserService.DeleteAccount(String userId) in UserService.cs:line 42
-    ```
+    The source generator writes a `Holes.g.cs` with every hole of the assembly and registers it
+    when the assembly is loaded, so tools can list holes that have not run yet.
+  </Fragment>
+  <Fragment slot="ruby">
+    | Field | Description | Known from |
+    |---|---|---|
+    | `type` | the kind of hole, e.g. `LazyValue` | analyzer; refined at runtime |
+    | `description` | the description | source |
+    | `location` | `file_path`, `line_number`, `column_number` (1-based) | `caller_locations`; the column from the source line or a registered manifest |
+    | `caller_information` | enclosing method and class | `caller_locations`, analyzer |
+    | `expression_literal` | source text of the temporary implementation | analyzer |
+    | `todo_comment_type` | the tag of a hole comment | analyzer |
 
-    For `NotImplementedException` (the built-in C# type), Holey's Roslyn analyzer reports it as a compile-time warning so it surfaces before you hit runtime.
+    Ruby has no static types, so `expressionType` and `returnType` are not available.
   </Fragment>
 </SlotByFramework>
 
----
+## Extensions
+
+An extension is a temporary implementation that receives the hole it is filling.
 
 <SlotByFramework>
   <Fragment slot="typescript">
+    ```ts
+    import type { Extension } from "holey";
+
+    const fake = <T>(generate: (seed: string) => T): Extension<T> =>
+      ({ information }) => generate(information.description);
+
+    const user = hole("load the user", fake(seed => ({ id: seed.length, name: "Ada" })));
+    ```
+
+    `prompt()` and `choose()` are extensions; see [Interactive holes](/interactive-holes/).
   </Fragment>
   <Fragment slot="csharp">
-    ## Compile-time diagnostics
+    ```csharp
+    public static class FakeExtensions
+    {
+        public static T Fake<T>(this IHoleContext hole) where T : class =>
+            AutoFaker.Generate<T>();
+    }
 
-    Holey's Roslyn analyzers surface all hole types in the IDE Error List:
+    var user = Hole.Todo("load the user", hole => hole.Fake<User>());
+    ```
 
-    | Hole type | Syntax | Code | Debug severity | Release severity |
-    |---|---|---|---|---|
-    | Todo Comment | `// TODO: …` | `HLY101` | Warning | Error |
-    | Hole Comment | `// TODO [Tag]: …` | `HLY201` | Information | Warning |
-    | Missing Implementation | `throw new NotImplementedException(…)` | `HLY102` | Warning | Error |
-    | Side Effect | `Hole.Todo(…)` | `HLY301` | Information | Warning |
+    `Prompt<T>()` and `Choose()` are extensions; see [Interactive holes](/interactive-holes/).
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    module Fake
+      def self.user = ->(hole) { { id: hole.information.description.length, name: "Ada" } }
+    end
 
-    Add `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` to your release build configuration to prevent any holes from shipping to production.
+    user = hole("load the user", &Fake.user)
+    ```
+
+    `prompt` and `choose` are methods of the hole a block receives; see
+    [Interactive holes](/interactive-holes/).
   </Fragment>
 </SlotByFramework>

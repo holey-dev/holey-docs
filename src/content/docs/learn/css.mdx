@@ -1,0 +1,32 @@
+---
+title: 'Tutorial: CSS'
+description: Holes in stylesheets with the hole() function, step by step, then live in your browser.
+sidebar:
+  label: CSS
+  badge: { text: Experimental, variant: caution }
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import Playground from '../../../components/Playground.astro'
+import { steps, playground, markup } from '../../../tutorials/css'
+
+Six steps from a guess to a design decision. The *Compiled CSS* and *Holes* panels are the
+output of the real `postcss-holey` plugin.
+
+<Tutorial steps={steps} lang="css" file="styles.css" />
+
+## Try it yourself
+
+This is `postcss-holey`, running in your browser. Edit the stylesheet: the card, the compiled
+CSS and the list of holes update as you type.
+
+<Playground kind="css" code={playground} markup={markup} height="28rem" />
+
+Things to try:
+
+- Give the web font hole a temporary value: `hole("licensed web font", Georgia)`.
+- Remove the quotes around a description and read the error.
+- Switch on **Release build**.
+
+Continue with the [CSS reference](/web/css/).

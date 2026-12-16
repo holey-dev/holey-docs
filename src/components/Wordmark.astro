@@ -1,0 +1,27 @@
+---
+// "holey", with the Monstera leaf as its o.
+import { Image } from 'astro:assets'
+import monstera from '../assets/monstera.png'
+---
+
+<span class="wordmark" aria-hidden="true"><span>H</span><Image src={monstera} alt="" width={96} height={96} loading="eager" /><span>ley</span></span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .wordmark span {
+    background: linear-gradient(160deg, var(--holey-word-1), var(--holey-word-2) 55%, var(--holey-word-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 0.06em 0.12em 0;
+    margin-inline-end: -0.06em;
+  }
+  .wordmark img { width: 0.6em; height: 0.6em; margin: 0 0.01em 0 0.02em; transform: translateY(0.04em); }
+</style>

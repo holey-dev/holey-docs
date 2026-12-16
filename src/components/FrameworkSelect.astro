@@ -1,11 +1,8 @@
 ---
-const frameworks = [
-  { id: 'typescript', label: 'TypeScript' },
-  { id: 'csharp', label: 'C# / .NET' },
-]
+import { frameworks } from './frameworks'
 ---
 <div class="framework-select-wrapper">
-  <label for="framework-select" class="framework-select-label">Library</label>
+  <label for="framework-select" class="framework-select-label">Language</label>
   <select id="framework-select" class="framework-select">
     {frameworks.map(fw => (
       <option value={fw.id}>{fw.label}</option>
@@ -31,9 +28,15 @@ const frameworks = [
     if (value) applyFramework(value)
   }
 
-  // Attach change listener once — the sidebar persists across Starlight navigations
+  // Attach listeners once — the sidebar persists across Starlight navigations
   document.getElementById('framework-select')?.addEventListener('change', (e) => {
     applyFramework((e.target as HTMLSelectElement).value)
+  })
+
+  // Every button on the page that names a language switches to it.
+  document.addEventListener('click', (e) => {
+    const choice = (e.target as HTMLElement).closest<HTMLElement>('[data-framework-choice]')
+    if (choice?.dataset.frameworkChoice) applyFramework(choice.dataset.frameworkChoice)
   })
 
   // Call directly for initial load (astro:page-load may fire before this module runs)

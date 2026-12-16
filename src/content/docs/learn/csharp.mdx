@@ -1,0 +1,32 @@
+---
+title: 'Tutorial: C# and .NET'
+description: Build a checkout with holes, step by step, with the diagnostics the compiler reports.
+sidebar:
+  label: 'C# and .NET'
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import { steps } from '../../../tutorials/csharp'
+
+Seven steps from a comment to a release. Use **Next**, the dots, or the arrow keys.
+The diagnostics are what the analyzers of the `Holey` package report in a real build.
+
+<Tutorial steps={steps} lang="csharp" file="Checkout.cs" />
+
+## Set it up in your project
+
+```sh
+dotnet add package Holey
+dotnet add package Holey.Sidecar   # for holes that ask
+```
+
+```xml
+<!-- keep holes out of production -->
+<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+</PropertyGroup>
+```
+
+Continue with [Getting started](/getting-started/?framework=csharp) or the
+[API reference](/api/?framework=csharp).

@@ -1,0 +1,62 @@
+---
+title: How holes are found
+description: What Holey for Claude Code reads, what it sends where, and what it costs.
+---
+
+After each turn of the main conversation, the plugin reads the exchange and asks a small
+model two questions: *which new holes does this response open*, and *which known holes does it
+fill*.
+
+## What is read
+
+- Your prompt and Claude's **final message** of the turn. What Claude writes between tool
+  calls is not read.
+- The titles and conditions of the holes that are already known, so that nothing is listed
+  twice and filled holes can be recognized.
+
+Responses under 200 characters are skipped, unless holes are open.
+
+## Where it goes
+
+The request goes to Claude Haiku through your own Claude Code session. No other service is
+involved. This costs one small model call per response.
+
+## What counts as a hole
+
+The extraction is deliberately strict:
+
+- Only what the response itself raises. Work is never invented.
+- Nothing the response reports as done, and no explanations, general advice or examples.
+- When a response lists separate suggestions, every entry is its own hole, including those it
+  advises to leave for later. There is no maximum.
+- Questions that only ask for a go-ahead are left out.
+
+A hole counts as **filled** only when the exchange shows that its condition is met: the work is
+reported as finished, you made the decision, or the question was answered. A plan, a promise
+or a partial result is not enough.
+
+## Where this is going
+
+The plugin and the libraries share a vocabulary, not yet a connection. These are ideas, not
+features:
+
+- **From the pane into code.** Filling a task could leave `hole("…")` calls for the parts
+  Claude did not finish, so the conversation's holes become the program's holes.
+- **From code into the pane.** The checklist of `holey --format manifest` could appear in the
+  pane next to the holes of the conversation.
+- **Claude as a hole filler.** A hole in code carries its description, its type and what is in
+  scope: a precise prompt.
+
+## Develop
+
+```sh
+claude --plugin-dir .      # run a session with the plugin; it reloads as you edit
+claude plugin validate .
+claude plugin test .
+```
+
+| File | Contents |
+|---|---|
+| `hooks/extract.ts` | the extraction prompt and the logic on lists of holes |
+| `hooks/register.tsx` | the hooks, storage and pane |
+| `hooks/iterm.ts` | opening a new session in an iTerm tab |

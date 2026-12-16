@@ -1,0 +1,112 @@
+---
+title: Specification
+description: What every Holey implementation has in common — kinds, codes, severities, hole information, runtime events and the Sidecar protocol.
+---
+
+Holey's concept is not tied to a programming language. A language needs four things to take
+part: comments, a way to fail for missing implementations, the ability to define a function,
+and a way to report holes before the program runs (a compiler plug-in or a linter).
+
+This page is the contract between the implementations.
+
+## Kinds and codes
+
+| Kind | Code | Development | Release |
+|---|---|---|---|
+| Todo comment | `HOLEY0308` | warning | warning |
+| Hole comment | `HOLEY0307` | info | warning |
+| Missing implementation | `HOLEY0501` | warning | warning |
+| Side-effect hole | `HOLEY0206` | info | warning |
+| Missing description | `HOLEY0404` | error | error |
+| Non-literal description | `HOLEY0422` | error | error |
+| Invalid configuration | `HOLEY0400` | error | error |
+
+| Language | Side-effect hole | Missing implementation |
+|---|---|---|
+| C# | `Hole.Todo("…", impl?)` | `throw new NotImplementedException("…")` |
+| TypeScript, ECMAScript | `hole("…", impl?)` | `todo("…")`, `throw new NotImplementedError("…")` |
+| Ruby | `hole "…", impl` or a block | `todo "…"`, `raise NotImplementedError, "…"` |
+| HTML | `<holey-hole description="…">…</holey-hole>` | `<holey-hole description="…" missing>` |
+| CSS | `hole("…", value)` | `hole("…")` |
+
+## Comment grammar
+
+```
+todo-comment := KEYWORD ( ":" | whitespace ) description
+hole-comment := KEYWORD whitespace* "[" TAG "]" ":"? description
+```
+
+- `KEYWORD` is `TODO` by default; the list is configurable and case-sensitive.
+- The keyword is the first word of the comment. Every line of a multi-line comment that
+  starts with a keyword is its own hole.
+- `TAG` is free text without `]`. Dots nest tags: `ui.checkout`.
+
+## Hole information
+
+```json
+{
+  "type": "LazyValue",
+  "description": "read the tax rate from the config service",
+  "location": { "filePath": "src/checkout.ts", "lineNumber": 17, "columnNumber": 19 },
+  "callerInformation": { "callerSymbolName": "checkout", "callerTypeName": "CheckoutService" },
+  "expressionLiteral": "() => 0.2",
+  "expressionType": "() => number",
+  "returnType": "number"
+}
+```
+
+`type` is one of `TodoComment`, `HoleComment`, `NotImplemented`, or a side-effect hole type:
+`EmptyEffect`, `Value`, `LazyValue`, `AsyncValue`, `LazyAsyncValue`, `ValueFromExtension`,
+`AsyncValueFromExtension`, `Effect`, `AsyncEffect`, `LazyAsyncEffect`, `EffectFromExtension`,
+`AsyncEffectFromExtension`. Hole comments carry their tag as `todoCommentType`.
+
+The location identifies a hole. Lines and columns are 1-based.
+
+## Runtime events
+
+| Event | Payload |
+|---|---|
+| `HoleEncountered` | information |
+| `ProvideHappened` | information, value |
+| `AsyncProvideStarted` | information, id |
+| `AsyncProvideCompleted` | information, id, value |
+| `AsyncProvideFaulted` | information, id, message |
+| `AsyncProvideCanceled` | information, id |
+| `EffectHappened` | information |
+| `AsyncEffectStarted`, `…Completed`, `…Canceled` | information, id |
+| `AsyncEffectFaulted` | information, id, message |
+
+## Sidecar protocol
+
+JSON text messages with camelCase properties. Timestamps are ISO 8601 in UTC, ids are UUIDs.
+The program hosts a WebSocket endpoint at `/sidecar`; the Sidecar connects to it.
+
+Sidecar to application:
+
+| Message | Fields |
+|---|---|
+| `__Sidecar.Sidecar.Register` | `sidecarId`, `timestamp` |
+| `__Sidecar.HoleListing.Request` | `sidecarId` |
+| `__Sidecar.Prompt.Result` | `id`, `json` |
+| `__Sidecar.Choose.Result` | `id`, `choiceId` |
+
+Application to Sidecar (all carry `timestamp`):
+
+| Message | Fields |
+|---|---|
+| `__Application.Application.Register` | `applicationName`, `language` |
+| `__Application.HoleListing.Result` | `holes`, `sidecarId` |
+| `__Application.HoleReporter.<Event>` | the payload of the runtime event |
+| `__Application.Prompt.Request` | `id`, `schema` (JSON Schema as a string), `holeInformation`, `message` |
+| `__Application.Prompt.ResultProvided` | `id`, `json` |
+| `__Application.Choose.Request` | `id`, `holeInformation`, `message`, `choices` (id → label) |
+| `__Application.Choose.ResultProvided` | `id`, `choiceId` |
+
+When a Sidecar registers, the application answers with its own registration and repeats every
+request that is still waiting for an answer.
+
+## Exchange formats
+
+- **Manifest** — `holes.json`: `{ "version": 1, "holes": [ …hole information… ] }`.
+- **SARIF 2.1.0** — one result per hole; `ruleId` is the code, `properties.holey` the hole
+  information.

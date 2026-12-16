@@ -1,0 +1,90 @@
+---
+title: Holes in CSS
+description: A hole() function for stylesheets, todo comments, and holes that need no build step.
+sidebar:
+  badge: { text: Experimental, variant: caution }
+---
+
+The brand colour the design team has not decided on, the breakpoint that is a guess: a
+stylesheet is full of temporary values that look exactly like final ones.
+
+## `hole()` with PostCSS
+
+```css
+/* TODO: agree on a spacing scale with design */
+
+.card {
+  /* TODO [Design]: check the contrast on the dark theme */
+  background: hole("brand colour from the design team", rebeccapurple);
+  border: hole("card border", 1px solid hole("border colour token", #d4d4d4));
+  font-family: hole("licensed web font");
+}
+
+@media (min-width: hole("tablet breakpoint", 48rem)) { … }
+```
+
+`postcss-holey` compiles this to plain CSS:
+
+```css
+.card {
+  background: rebeccapurple;
+  border: 1px solid #d4d4d4;
+}
+
+@media (min-width: 48rem) { … }
+```
+
+A hole stands for a whole value or a part of one, and holes nest. A hole **without** a
+temporary value is a missing implementation: its declaration is dropped, which is what a
+browser does with a declaration it cannot use.
+
+```js
+// postcss.config.js
+import holey from "postcss-holey";
+
+export default {
+  plugins: [holey({ mode: process.env.NODE_ENV === "production" ? "release" : "development" })],
+};
+```
+
+| Stylesheet | Kind | Code | Development | Release |
+|---|---|---|---|---|
+| `/* TODO: … */` | todo comment | `HOLEY0308` | warning | warning |
+| `/* TODO [Tag]: … */` | hole comment | `HOLEY0307` | info | warning |
+| `hole("…", value)` | side-effect hole | `HOLEY0206` | info | warning |
+| `hole("…")` | missing implementation | `HOLEY0501` | warning | warning |
+
+### Finding holes on the page
+
+Which elements are styled by a hole? With `marker: "property"`, every rule that contains holes
+gets a custom property `--holey-hole` listing their descriptions, which shows up in the
+browser's style inspector. With `marker: "outline"`, those elements are outlined while
+`<html data-holey="outline">` is set.
+
+## Without a build step
+
+CSS already has a construct with a name and a temporary value — a custom property that nobody
+has defined yet:
+
+```css
+.card {
+  background: var(--hole-brand-colour, rebeccapurple);
+}
+```
+
+The fallback applies until somebody fills the hole by defining `--hole-brand-colour`, and
+filling it does not touch the rule that uses it. The price: the description is only an
+identifier, and nothing reports the hole unless a tool looks for the `--hole-` prefix —
+`postcss-holey` does, with `customProperties: true`.
+
+| | `hole()` | `var(--hole-*, fallback)` |
+|---|---|---|
+| Needs a build step | yes | no |
+| Description | free text | an identifier |
+| Filled by | editing the declaration | defining the property anywhere |
+| Editor support | flagged as an unknown function | plain CSS |
+
+## Open questions
+
+- Holes in selectors (`hole("selector for the active tab", .tab[aria-selected])`).
+- A stylelint rule for editor support and editor actions.

@@ -1,0 +1,153 @@
+---
+title: Interactive holes and the Sidecar
+description: Provide the value of a hole while the program runs — in the Sidecar, the terminal, or the page itself.
+---
+
+import SlotByFramework from '../../components/SlotByFramework.astro'
+
+Hot reloading tightens the feedback loop by applying a code change without restarting the
+program. Interactive holes do the reverse: they change how the program behaves **without
+changing code**. A hole that stands in for a side effect can ask a human for its value.
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    ```ts
+    import { hole, prompt, choose } from "holey";
+
+    const weather = await hole(
+      "get the weather from a weather service",
+      prompt<Weather>({
+        type: "object",
+        properties: { celsius: { type: "integer" }, description: { enum: ["sunny", "cloudy", "rainy"] } },
+        required: ["celsius", "description"],
+      }),
+    );
+    const carrier = await hole("let the customer pick a carrier", choose(["bike courier", "parcel service"]));
+    ```
+
+    `prompt()` takes a JSON Schema — or a Standard Schema such as a Zod schema, in which case
+    the answer is validated and its type inferred.
+  </Fragment>
+  <Fragment slot="csharp">
+    ```csharp
+    using Holey.Sidecar;
+
+    internal record Weather(int Celsius, float Humidity, string Description);
+
+    var weather = Hole.Todo("get the weather from a weather service", hole => hole.Prompt<Weather>());
+    var carrier = Hole.Todo("let the customer pick a carrier", hole => hole.Choose("Which carrier?", carriers));
+    ```
+
+    The JSON Schema of the form is generated from the type argument.
+  </Fragment>
+  <Fragment slot="ruby">
+    ```ruby
+    WEATHER = {
+      type: "object",
+      properties: { celsius: { type: "integer" }, description: { enum: %w[sunny cloudy rainy] } },
+      required: %w[celsius description],
+    }
+
+    weather = hole("get the weather from a weather service") { |h| h.prompt(WEATHER) }
+    carrier = hole("let the customer pick a carrier") { |h| h.choose(["bike courier", "parcel service"]) }
+    ```
+
+    `prompt` takes a JSON Schema as a hash and returns the answer with symbol keys.
+  </Fragment>
+</SlotByFramework>
+
+The program pauses at the hole, somebody enters a value, and the program continues with it.
+Use it to explore edge cases together with the people who know the domain: *what should
+happen when it rains and the customer picked the bike courier?* — try it.
+
+## Who answers
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    | Interactor | Start it with | Answers in |
+    |---|---|---|
+    | Sidecar | `await sidecar.listen()` from `holey/sidecar` | the Sidecar web app |
+    | Terminal | `useTerminal()` from `holey/terminal` | the terminal the program runs in |
+    | Overlay | `showOverlay()` from `holey/overlay` | a panel inside the page |
+    | Recording | `setInteractor(replay(recording))` from `holey/recording` | nobody — answers are replayed |
+
+    ```ts
+    import { sidecar } from "holey/sidecar";
+
+    const connection = await sidecar.listen({ port: 9696 });
+    console.log(`Open ${connection.url}`);
+    ```
+  </Fragment>
+  <Fragment slot="csharp">
+    ```csharp
+    Holes.UseExtensions(extensions => extensions.AddSidecar(options => options.Port = 9696));
+    ```
+  </Fragment>
+  <Fragment slot="ruby">
+    | Interactor | Start it with | Answers in |
+    |---|---|---|
+    | Sidecar | `Holey::Sidecar.listen` | the Sidecar web app |
+    | Terminal | `Holey::Terminal.use` | the terminal the program runs in |
+    | Recording | `Holey.interactor = Holey::Recording.replay(recording)` | nobody — answers are replayed |
+
+    ```ruby
+    connection = Holey::Sidecar.listen(port: 9696, application_name: "shop")
+    puts "Open #{connection.url}"
+    ```
+  </Fragment>
+</SlotByFramework>
+
+## The Sidecar
+
+The Sidecar is a web app that attaches to your program the way a sidecar attaches to a
+motorcycle. It shows three things:
+
+- **Holes** — every hole of the program, including those that have not run yet.
+- **Events** — what holes do while the program runs: values provided, effects executed,
+  asynchronous work started, completed or failed.
+- **Inputs** — a form for every hole that is waiting for a value.
+
+Your program hosts a WebSocket endpoint; the Sidecar connects to it through the address in its
+URL: `https://sidecar.holey.dev/?connection=ws://localhost:9696/sidecar`. Several programs, in
+different languages, can be connected to one Sidecar at the same time. Where a program cannot
+host an endpoint — in the browser, behind a firewall — both sides connect to a relay instead.
+
+The messages are plain JSON and documented in the [specification](/concepts/specification/#sidecar-protocol),
+so a Sidecar connector for another language is a small piece of work.
+
+## Record and replay
+
+<SlotByFramework>
+  <Fragment slot="typescript">
+    Answer once, replay as often as you like — as the starting point of a test, a demo, or
+    the next exploration. Questions the recording cannot answer go to the fallback.
+
+    ```ts
+    import { record, replay } from "holey/recording";
+    import { terminalInteractor } from "holey/terminal";
+
+    const recorder = record(terminalInteractor());
+    setInteractor(recorder);
+    // … run the program, answer the holes …
+    writeFileSync("session.json", JSON.stringify(recorder.recording));
+
+    setInteractor(replay(JSON.parse(readFileSync("session.json", "utf8")), terminalInteractor()));
+    ```
+  </Fragment>
+  <Fragment slot="csharp">
+    Record and replay is not available for C# yet.
+  </Fragment>
+  <Fragment slot="ruby">
+    Answer once, replay as often as you like. The recording format is the same as in TypeScript,
+    so a session recorded in one language can be replayed in the other.
+
+    ```ruby
+    recorder = Holey::Recording.record(Holey::Terminal.new)
+    Holey.interactor = recorder
+    # … run the program, answer the holes …
+    Holey::Recording.save("session.json", recorder.recording)
+
+    Holey.interactor = Holey::Recording.replay(Holey::Recording.load("session.json"), Holey::Terminal.new)
+    ```
+  </Fragment>
+</SlotByFramework>

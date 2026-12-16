@@ -1,0 +1,40 @@
+---
+title: 'Tutorial: TypeScript and JavaScript'
+description: Build a checkout with holes, step by step, then try it live in your browser.
+sidebar:
+  label: TypeScript and JavaScript
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import Playground from '../../../components/Playground.astro'
+import { steps, playground } from '../../../tutorials/typescript'
+
+Eight steps from a comment to a release. Use **Next**, the dots, or the arrow keys.
+Everything in the *Holes* and *Run* panels is real output of `holey` and `@holey/analyzer`.
+
+<Tutorial steps={steps} lang="typescript" file="src/checkout.ts" />
+
+## Try it yourself
+
+This is the `holey` runtime, running in your browser. Edit the program and press **Run**
+(or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). When a hole asks a question, answer it in the result
+panel: click **holes** in its corner.
+
+<Playground kind="js" code={playground} height="27rem" />
+
+Things to try:
+
+- Change the stand-in of the tax hole and run again.
+- Replace `choose([...])` with `prompt({ type: "string", enum: ["bike courier", "parcel service"] })`.
+- Add `todo("print a receipt")` at the end and see what a missing implementation does.
+
+## Set it up in your project
+
+```sh
+npm install holey
+npm install --save-dev @holey/analyzer eslint-plugin-holey
+```
+
+Continue with [Getting started](/getting-started/?framework=typescript) or the
+[API reference](/api/?framework=typescript).

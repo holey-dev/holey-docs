@@ -1,0 +1,37 @@
+---
+title: 'Tutorial: Ruby'
+description: Build a checkout with holes in Ruby, step by step, with the output of the real gem.
+sidebar:
+  label: Ruby
+  badge: { text: New, variant: tip }
+tableOfContents: false
+---
+
+import Tutorial from '../../../components/Tutorial.astro'
+import { steps } from '../../../tutorials/ruby'
+
+Seven steps from a comment to a release. Use **Next**, the dots, or the arrow keys.
+Everything in the *Holes* and *Run* panels is real output of the `holey` gem.
+
+<Tutorial steps={steps} lang="ruby" file="checkout.rb" />
+
+## Set it up in your project
+
+```ruby
+# Gemfile
+gem "holey"
+```
+
+```ruby
+require "holey"         # adds hole and todo, like pp
+# require "holey/core"  # without Kernel methods: Holey.hole and Holey.todo
+```
+
+```yaml
+# .rubocop.yml
+require:
+  - holey/rubocop
+```
+
+Continue with [Getting started](/getting-started/?framework=ruby) or the
+[API reference](/api/?framework=ruby).

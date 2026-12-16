@@ -1,0 +1,52 @@
+---
+// Notes in the margin, after Edward Tufte: next to each part of the page, the places
+// in the docs where that part is treated in depth. On narrow screens they follow the section.
+interface Props {
+  label?: string
+  links: { href: string; text: string; note?: string }[]
+}
+const { label = 'Go deeper', links } = Astro.props
+---
+
+<aside class="margin not-content" aria-label={label}>
+  <span class="holey-label">{label}</span>
+  <ul>
+    {links.map((link) => (
+      <li>
+        <a href={link.href}>{link.text}</a>
+        {link.note && <span>{link.note}</span>}
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .margin { font-size: 0.8125rem; line-height: 1.45; }
+  ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
+  li { display: grid; gap: 0.1rem; }
+  a {
+    justify-self: start;
+    color: var(--holey-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--holey-line-strong);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s;
+  }
+  a:hover { text-decoration-color: var(--holey-rose); }
+  li span { color: var(--holey-faint); }
+
+  @media (min-width: 72rem) {
+    .margin {
+      grid-column: 2;
+      grid-row: 1 / span 30;
+      align-self: start;
+      position: sticky;
+      top: 2rem;
+      margin-top: 0 !important;
+    }
+  }
+  @media (max-width: 71.999rem) {
+    .margin { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--holey-line); }
+    ul { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.85rem 1.5rem; }
+  }
+</style>

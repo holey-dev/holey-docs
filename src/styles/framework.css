@@ -1,11 +1,48 @@
-/* Hide all framework-specific content by default */
-[data-slot-by-framework] [data-fw] {
+/* Language-specific content: hidden unless it belongs to the chosen language. */
+[data-slot-by-framework] > [data-fw] {
   display: none;
 }
 
-/* Show the active framework */
-html[data-framework="typescript"] [data-slot-by-framework] [data-fw="typescript"],
-html[data-framework="csharp"] [data-slot-by-framework] [data-fw="csharp"] {
+html[data-framework="typescript"] [data-slot-by-framework] > [data-fw="typescript"],
+html[data-framework="csharp"] [data-slot-by-framework] > [data-fw="csharp"],
+html[data-framework="ruby"] [data-slot-by-framework] > [data-fw="ruby"] {
   display: block;
 }
 
+/* Nothing chosen yet: show TypeScript, and say so. */
+html:not([data-framework]) [data-slot-by-framework] > [data-fw="typescript"] {
+  display: block;
+}
+
+[data-slot-by-framework] {
+  position: relative;
+  margin-block: 1rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--holey-line-strong);
+}
+
+.fw-switch {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.fw-switch button {
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--holey-line-strong);
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  cursor: pointer;
+}
+.fw-switch button:hover { color: var(--holey-ink); border-color: var(--holey-rose); }
+html[data-framework="typescript"] .fw-switch button[data-framework-choice="typescript"],
+html:not([data-framework]) .fw-switch button[data-framework-choice="typescript"],
+html[data-framework="csharp"] .fw-switch button[data-framework-choice="csharp"],
+html[data-framework="ruby"] .fw-switch button[data-framework-choice="ruby"] {
+  background: var(--holey-ink);
+  border-color: var(--holey-ink);
+  color: var(--holey-bg);
+  font-weight: 500;
+}

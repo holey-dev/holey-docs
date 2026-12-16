@@ -7,13 +7,39 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Holey',
+			description: 'Hole-Driven Development: write incomplete, but executable and evolvable software.',
+			favicon: '/favicon.png',
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/bemayr/holey-docs' },
 			],
 			components: {
 				Sidebar: './src/components/CustomSidebar.astro',
+				Hero: './src/components/Hero.astro',
+				Header: './src/components/Header.astro',
+				Footer: './src/components/Footer.astro',
 			},
-			customCss: ['./src/styles/framework.css'],
+			expressiveCode: {
+				themes: ['vitesse-dark', 'vitesse-light'],
+				styleOverrides: {
+					borderRadius: '10px',
+					borderColor: 'var(--holey-line)',
+					codeBackground: 'var(--holey-surface)',
+					codeFontSize: '0.8125rem',
+					frames: {
+						shadowColor: 'transparent',
+						editorTabBarBackground: 'var(--holey-surface)',
+						editorActiveTabBackground: 'var(--holey-surface)',
+						editorActiveTabIndicatorTopColor: 'transparent',
+						editorActiveTabIndicatorBottomColor: 'var(--holey-rose)',
+						editorTabBarBorderBottomColor: 'var(--holey-line)',
+						terminalBackground: 'var(--holey-surface)',
+						terminalTitlebarBackground: 'var(--holey-surface)',
+						terminalTitlebarBorderBottomColor: 'var(--holey-line)',
+						frameBoxShadowCssValue: 'none',
+					},
+				},
+			},
+			customCss: ['./src/styles/theme.css', './src/styles/framework.css'],
 			head: [
 				{
 					tag: 'script',
@@ -21,13 +47,55 @@ export default defineConfig({
 				},
 			],
 			sidebar: [
-				{ label: 'Getting Started', slug: 'getting-started' },
-				{ label: 'Replacing Placeholders', slug: 'replacing-placeholders' },
-				{ label: 'API Reference', slug: 'api' },
+				{
+					label: 'Start here',
+					items: [
+						{ label: 'Why a Monstera?', slug: 'concepts/monstera' },
+						{ label: 'Getting started', slug: 'getting-started' },
+					],
+				},
+				{
+					label: 'Interactive tutorials',
+					items: [
+						{ slug: 'learn' },
+						{ slug: 'learn/typescript' },
+						{ slug: 'learn/csharp' },
+						{ slug: 'learn/ruby' },
+						{ slug: 'learn/html' },
+						{ slug: 'learn/css' },
+					],
+				},
+				{
+					label: 'Holes in code',
+					items: [
+						{ label: 'The four kinds of holes', slug: 'holes' },
+						{ label: 'Replacing placeholders', slug: 'replacing-placeholders' },
+						{ label: 'Checklists and release builds', slug: 'tooling' },
+						{ label: 'Interactive holes and the Sidecar', slug: 'interactive-holes' },
+						{ label: 'API reference', slug: 'api' },
+					],
+				},
+				{
+					label: 'Holes in markup and styles',
+					items: [
+						{ label: 'HTML', slug: 'web/html' },
+						{ label: 'CSS', slug: 'web/css' },
+					],
+				},
+				{
+					label: 'Holes in conversations',
+					items: [
+						{ label: 'Holey for Claude Code', slug: 'claude' },
+						{ label: 'Working with the pane', slug: 'claude/pane' },
+						{ label: 'How holes are found', slug: 'claude/how-it-works' },
+					],
+				},
 				{
 					label: 'Concepts',
 					items: [
 						{ label: 'Hole-Driven Development', slug: 'concepts/hole-driven-development' },
+						{ label: 'Specification', slug: 'concepts/specification' },
+						{ label: 'Ideas for ECMAScript', slug: 'web/ecmascript' },
 					],
 				},
 			],

@@ -1,40 +1,66 @@
 ---
-title: Holey — Hole-Driven Development
-description: Write incomplete, but executable and evolvable software.
+title: Holey
+description: Hole-Driven Development. Write incomplete, but executable and evolvable software.
 template: splash
 hero:
-  tagline: Mark what's missing. Ship what works. Fill in the gaps later.
+  title: Leave holes on purpose.
+  tagline: Holey makes the unfinished parts of your software explicit, keeps the program running around them, and keeps the list of what is left.
   image:
-    file: ../../assets/houston.webp
+    file: ../../assets/monstera.png
+    alt: A Monstera leaf with its characteristic holes
   actions:
-    - text: Get started
-      link: /getting-started/
-      icon: right-arrow
-    - text: What is Hole-Driven Development?
-      link: /concepts/hole-driven-development/
-      icon: open-book
-      variant: minimal
+    - text: Start a tutorial
+      link: /learn/
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import TechShowcase from '../../components/TechShowcase.astro'
+import FeatureList from '../../components/FeatureList.astro'
+import MarginNotes from '../../components/MarginNotes.astro'
 
-## Why Holey?
+<section class="holey-section">
+  <span class="holey-label">01 — The idea</span>
+  <h2>A hole is a blank you can run.</h2>
+  <p class="holey-lede">A comment is forgotten. A thrown error stops everything behind it. A hole says what is missing, lets the program run anyway, and stays on the list until it is filled.</p>
 
-General-purpose programming languages aren't optimized for the tight feedback loops that prototyping requires. You're forced to choose between *working code* and *incomplete code* — but Holey lets you have both.
+```ts
+hole("validate the cart");                                      // reported, and the program continues
+const taxRate = hole("read the tax rate for the country", 0.2); // a stand-in value
+const carrier = await hole("pick a carrier", choose(carriers)); // ask a person
+const refund: number = todo("calculate the refund");            // must not run silently
+```
 
-A **hole** is a first-class placeholder: explicit, trackable, executable, and evolvable. Unlike a `// TODO` comment that silently disappears, or a `throw new Error()` that crashes unexpectedly, `hole()` makes incompleteness visible at every stage of development.
+  <MarginNotes links={[
+    { href: '/holes/', text: 'The four kinds of holes', note: 'Todo, hole comment, missing implementation, side-effect hole.' },
+    { href: '/concepts/hole-driven-development/', text: 'Hole-Driven Development', note: 'Where the idea comes from.' },
+    { href: '/concepts/monstera/', text: 'Why a Monstera?', note: 'A leaf that grows its holes on purpose.' },
+  ]} />
+</section>
 
-<CardGrid stagger>
-  <Card title="Explicit intent" icon="pencil">
-    Name what's missing and why. Holes carry their description everywhere — in your editor, at runtime, and in your logs.
-  </Card>
-  <Card title="Always executable" icon="rocket">
-    Programs with holes still run. Provide a temporary implementation or let Holey handle it — the choice is yours.
-  </Card>
-  <Card title="Tracked automatically" icon="list-format">
-    Holes surface as diagnostics in your editor, creating a living checklist of what still needs to be done.
-  </Card>
-  <Card title="Evolvable" icon="puzzle">
-    Start with a hole, refine it into a real implementation. Holey grows with your code.
-  </Card>
-</CardGrid>
+<section class="holey-section">
+  <span class="holey-label">02 — Where holes grow</span>
+  <h2>One idea, many places.</h2>
+  <p class="holey-lede">Pick a technology to see how a hole looks there. The tutorials for JavaScript, HTML and CSS let you edit and run it in your browser.</p>
+  <TechShowcase />
+  <MarginNotes label="Tutorials" links={[
+    { href: '/learn/typescript/', text: 'TypeScript and JavaScript' },
+    { href: '/learn/csharp/', text: 'C# and .NET' },
+    { href: '/learn/ruby/', text: 'Ruby' },
+    { href: '/learn/html/', text: 'HTML' },
+    { href: '/learn/css/', text: 'CSS' },
+    { href: '/claude/', text: 'Claude Code', note: 'Holes in conversations.' },
+    { href: '/concepts/specification/', text: 'Specification', note: 'Bring Holey to another language.' },
+  ]} />
+</section>
+
+<section class="holey-section">
+  <span class="holey-label">03 — What you get</span>
+  <h2>Unfinished, and under control.</h2>
+  <FeatureList />
+  <MarginNotes links={[
+    { href: '/getting-started/', text: 'Getting started', note: 'Install it and leave a first hole.' },
+    { href: '/tooling/', text: 'Checklists and release builds', note: 'The list of what is left, and what a release does with it.' },
+    { href: '/interactive-holes/', text: 'Interactive holes and the Sidecar', note: 'Let a person answer a hole while the program runs.' },
+    { href: '/replacing-placeholders/', text: 'Replacing placeholders', note: 'From comments and thrown errors to holes.' },
+    { href: '/api/', text: 'API reference' },
+  ]} />
+</section>
