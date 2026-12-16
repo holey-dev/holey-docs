@@ -1,0 +1,56 @@
+---
+title: Holey for Gemini CLI
+description: The loose ends of every Gemini CLI response, kept as a list of holes — an extension with an AfterAgent hook and /holes commands.
+---
+
+Holey for Gemini CLI keeps what a response leaves open, the way the
+[Claude Code plugin](/claude/) does. Gemini CLI has no pane beside the conversation, so the
+list comes with a command.
+
+:::caution[Built, not yet run in Gemini CLI]
+The logic is tested. The hook, the commands and the model call follow Gemini CLI's
+documentation and have not run there yet.
+:::
+
+## Install
+
+```sh
+git clone git@github.com:holey-dev/holey-gemini.git
+gemini extensions link ./holey-gemini
+```
+
+Holey needs Node.js 20 or later.
+
+## Use
+
+```
+Holey  1 needs you · 3 open
+
+Needs you
+◆  1  SQLite or JSON for storage?  (decision)
+
+Open
+○  2  Add retries to the upload  (task)
+◌  3  Write the migration script  (task)
+```
+
+`◆` a decision that is yours · `○` open · `◐` started · `◌` waits for another hole ·
+`✓` looks filled
+
+| Command | What happens |
+| --- | --- |
+| `/holes` | the list, what needs you first |
+| `/holes:show 3` | context, the sentence that raised it, when it is filled |
+| `/holes:fill 2` | Gemini works on the hole's prompt |
+| `/holes:fill 1 2` | for a decision: takes option 2, or write the decision in your own words |
+| `/holes:done 2`, `/holes:dismiss 2` | closes or drops a hole |
+
+## How it works
+
+An `AfterAgent` hook receives your request and the final answer when a turn ends and returns
+at once. A second process asks Gemini (`gemini -p`) what the answer left open and which
+known holes it filled. That is one extra model call per turn; set `HOLEY_MODEL_COMMAND` to
+use another model.
+
+The list is kept per repository in `~/.holey/conversations/`, shared with the
+[other agent plugins](/agents/).

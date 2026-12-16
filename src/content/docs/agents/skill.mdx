@@ -1,0 +1,82 @@
+---
+title: The Holey skill
+description: An agent skill that teaches Claude Code, Codex, GitHub Copilot and Cursor to build software incompletely on purpose, with Holey.
+sidebar:
+  badge: { text: New, variant: tip }
+---
+
+Ask an agent for a checkout flow before the tax rules are decided, and you usually get tax
+rules: plausible, invented, and looking finished. The Holey skill changes that one habit.
+With it, the agent writes a program that runs and leaves a **hole** wherever something is
+open.
+
+```ts
+export async function checkout(cart: Cart): Promise<Receipt> {
+  const customer = await loadCustomer(cart.customerId);
+  const taxRate = hole("read the tax rate for the customer's country from the config service", 0.2);
+  const total = subtotal(cart) * (1 + taxRate);
+  await hole("charge the payment provider, once one is chosen");
+  return { customer, total };
+}
+```
+
+## What it teaches
+
+- **Never fake completeness.** What is not decided, not known or not asked for becomes a hole,
+  not an invented implementation. And what is known gets written: a hole is not a way to avoid
+  work.
+- **A skeleton that runs first.** Control flow, types and data flow are real; holes carry
+  temporary values, so the program runs from the first try.
+- **The right kind of hole.** A stand-in where the program has to continue, a missing
+  implementation where continuing would be wrong, a comment for what is noticed on the way.
+  See [the four kinds of holes](/holes/).
+- **Descriptions a stranger can act on**, always as plain string literals, so tools can list
+  them.
+- **End with the list.** The agent runs the checklist and reports what is left, and which
+  holes need a decision from you.
+- **The release gate stays.** It does not silence warnings to get a build through.
+
+## One skill, every technology
+
+The skill has a short main file with the method and one reference per technology, which the
+agent opens only when the project uses it.
+
+```
+skills/holey/
+  SKILL.md
+  references/
+    typescript.md    dotnet.md    ruby.md    html.md    css.md
+```
+
+If Holey is not installed in a project, the agent asks before adding it, and otherwise uses
+tagged `TODO` comments and the language's own "not implemented" error. Every Holey tool reads
+those, so nothing has to be rewritten later.
+
+## Install
+
+Copy the folder `skills/holey` from the
+[holey-skill](https://github.com/holey-dev/holey-skill) repository to where your agent looks
+for skills. The skill is the same everywhere; only the folder differs.
+
+| Agent | In a project | For all your projects |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/holey/` | `~/.claude/skills/holey/` |
+| Codex | `.agents/skills/holey/` | `~/.agents/skills/holey/` |
+| GitHub Copilot | `.github/skills/holey/` | `~/.copilot/skills/holey/` |
+| Cursor | `.cursor/skills/holey/` | `~/.cursor/skills/holey/` |
+
+Copilot and Cursor also read `.claude/skills/`, and Copilot reads `.agents/skills/`. Two
+copies, in `.claude/skills/` and `.agents/skills/`, therefore cover all four.
+
+:::note
+The repository is private for now. The folders are taken from each vendor's documentation as
+of December 2026.
+:::
+
+## Use
+
+Say what should stay open:
+
+> Build the checkout flow, but leave the tax rules and the payment provider as holes.
+
+> What is still unfinished in this project?

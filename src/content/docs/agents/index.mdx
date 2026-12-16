@@ -1,0 +1,36 @@
+---
+title: Holey and coding agents
+description: Two ways Holey works with coding agents — a skill that makes an agent leave holes in code, and plugins that keep the loose ends of a conversation.
+---
+
+A coding agent meets holes in two places, and Holey has something for each.
+
+## Holes in the code an agent writes
+
+An agent that does not know an answer tends to invent one. [The Holey skill](/agents/skill/)
+teaches it the alternative: write a program that runs, leave a described hole wherever
+something is open, and end with the list of what is left.
+
+It is one skill for every agent that reads the open `SKILL.md` format, and for every
+technology Holey supports.
+
+## Holes in the conversation
+
+A response leaves loose ends too: a decision that is yours, a step for later, an idea,
+something nobody checked. The plugins read each response and keep these as a list until they
+are filled. What they can show depends on what each agent lets a plugin do.
+
+| Agent | What you get | State |
+| --- | --- | --- |
+| [Claude Code](/claude/) | a pane beside the chat, updated after every response | in use |
+| [VS Code](/agents/vscode/) (GitHub Copilot) | a pane in the side bar; prompts go to the chat input | built, not yet run in the editor |
+| [Codex](/agents/codex/) | a list in the conversation, through a skill and a command | built, not yet run in Codex |
+| [Gemini CLI](/agents/gemini/) | a list in the conversation, through `/holes` commands | built, not yet run in Gemini CLI |
+
+All of them find holes the same way, write the same prompts and keep the list in the same
+place, `~/.holey/conversations/`. A project therefore has one list, whichever agent you use
+that day.
+
+:::note
+The repositories are private for now, and nothing is published to a marketplace yet.
+:::

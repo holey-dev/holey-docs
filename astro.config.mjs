@@ -83,11 +83,21 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Holes in conversations',
+					label: 'Coding agents',
 					items: [
-						{ label: 'Holey for Claude Code', slug: 'claude' },
-						{ label: 'Working with the pane', slug: 'claude/pane' },
-						{ label: 'How holes are found', slug: 'claude/how-it-works' },
+						{ label: 'Holey and coding agents', slug: 'agents' },
+						{ label: 'The Holey skill', slug: 'agents/skill' },
+						{
+							label: 'Holes in conversations',
+							items: [
+								{ label: 'Claude Code', slug: 'claude' },
+								{ label: 'Working with the pane', slug: 'claude/pane' },
+								{ label: 'How holes are found', slug: 'claude/how-it-works' },
+								{ label: 'VS Code', slug: 'agents/vscode' },
+								{ label: 'Codex', slug: 'agents/codex' },
+								{ label: 'Gemini CLI', slug: 'agents/gemini' },
+							],
+						},
 					],
 				},
 				{

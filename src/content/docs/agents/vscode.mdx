@@ -1,0 +1,56 @@
+---
+title: Holey for VS Code
+description: A pane in VS Code that lists what GitHub Copilot's agent left open, and puts a hole's prompt into the chat with one click.
+---
+
+Holey for VS Code is the closest relative of the [Claude Code pane](/claude/pane/): a view of
+its own that lists the holes of the conversation, for GitHub Copilot's agent.
+
+:::caution[Built, not yet run in VS Code]
+The pane's markup, the transcript reader and the hook are tested. The extension has not been
+started in an editor yet; expect rough edges, above all in how Copilot's transcript is read.
+:::
+
+## Install
+
+```sh
+git clone git@github.com:holey-dev/holey-vscode.git && cd holey-vscode
+npm run package
+code --install-extension holey-vscode-0.1.0.vsix
+```
+
+Then run **Holey: Read agent responses in this workspace** from the Command Palette. It writes
+`.github/hooks/holey.json`, a hook that hands each finished turn to Holey. The file holds a
+path on your machine, so keep it out of version control.
+
+## Use
+
+Open **Holey** in the Activity Bar, or drag it to the secondary side bar to have it beside the
+chat.
+
+- **Needs you** comes first: decisions that are yours, and holes that look filled.
+- Click a hole for its context, the sentence that raised it and when it counts as filled.
+- **fill** puts the hole's prompt into the chat input. For a decision the button reads
+  **help me decide**, for an idea **explore**, for something unverified **check**. Nothing is
+  sent until you send it.
+- A decision shows its options as buttons: one click writes "I've decided: …".
+- **done** and **dismiss** close a hole. A badge on the view counts what needs you.
+
+Without the hook, **Holey: Collect holes from the selection or the clipboard** reads any text
+you give it.
+
+## How it works
+
+The `agentStop` hook leaves each finished turn in an inbox. The extension picks it up and asks
+one of the editor's chat models, through VS Code's Language Model API, what the answer left
+open and which known holes it filled. You consent once; the setting `holey.model` chooses the
+model. That is one extra model request per turn.
+
+The list is kept per repository in `~/.holey/conversations/`, shared with the
+[other agent plugins](/agents/).
+
+## Cursor
+
+Cursor is built on VS Code, so the extension should install there, and the clipboard command
+needs nothing else. Cursor's agent has its own hook format, which this version does not write
+yet.

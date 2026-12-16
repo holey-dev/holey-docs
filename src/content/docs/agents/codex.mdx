@@ -1,0 +1,62 @@
+---
+title: Holey for Codex
+description: The loose ends of every Codex response, kept as a list of holes — through a Stop hook, a skill and a command.
+---
+
+Holey for Codex keeps what a response leaves open, the way the
+[Claude Code plugin](/claude/) does. Codex has no pane beside the conversation, so the list
+appears in the conversation when you ask for it.
+
+:::caution[Built, not yet run in Codex]
+The logic is tested. The hook, the skill and the model call follow Codex's documentation and
+have not run there yet.
+:::
+
+## Install
+
+```sh
+git clone git@github.com:holey-dev/holey-codex.git ~/.codex/holey
+cp ~/.codex/holey/hooks.json ~/.codex/hooks.json        # or merge it into yours
+mkdir -p ~/.agents/skills && cp -R ~/.codex/holey/skills/holey-holes ~/.agents/skills/
+```
+
+Codex asks you to review a new hook once, with `/hooks`. Holey needs Node.js 20 or later.
+
+## Use
+
+Ask in your own words: "what is still open?", "let's do hole 2", "for hole 1, take JSON".
+The `holey-holes` skill runs the command for you.
+
+```
+Holey  1 needs you · 3 open
+
+Needs you
+◆  1  SQLite or JSON for storage?  (decision)
+
+Open
+○  2  Add retries to the upload  (task)
+◌  3  Write the migration script  (task)
+```
+
+`◆` a decision that is yours · `○` open · `◐` started · `◌` waits for another hole ·
+`✓` looks filled
+
+| You say | Holey runs | What happens |
+| --- | --- | --- |
+| "what is open?" | `holey-codex list` | the list, what needs you first |
+| "show hole 3" | `holey-codex show 3` | context, the sentence that raised it, when it is filled |
+| "do hole 2" | `holey-codex prompt 2` | Codex works on the hole's prompt |
+| "for 1, take JSON" | `holey-codex prompt 1 JSON` | "I've decided: JSON", and Codex carries on |
+| "2 is done" | `holey-codex done 2` | the hole is closed |
+
+A decision stays yours: the skill tells Codex never to pick an option itself.
+
+## How it works
+
+A `Stop` hook receives the final answer when a turn ends and returns at once. A second
+process asks Codex (`codex exec`, read-only) what the answer left open and which known holes
+it filled. That is one extra model call per turn; set `HOLEY_MODEL_COMMAND` to use another
+model.
+
+The list is kept per repository in `~/.holey/conversations/`, shared with the
+[other agent plugins](/agents/).
