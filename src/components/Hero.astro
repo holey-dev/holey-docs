@@ -6,6 +6,14 @@ import monstera from '../assets/monstera.png'
 const { data } = Astro.locals.starlightRoute.entry
 const { title = data.title, tagline, actions = [] } = data.hero || {}
 
+// The four small holes of the leaf stand for the four kinds of holes.
+const kinds = [
+  { label: 'A TODO COMMENT', href: '/holes/#todo-comment', x: 140.9, y: 152.2 },
+  { label: 'A HOLE COMMENT', href: '/holes/#hole-comment', x: 154.3, y: 152.4 },
+  { label: 'A MISSING IMPLEMENTATION', href: '/holes/#missing-implementation', x: 148.3, y: 161.3 },
+  { label: 'A SIDE-EFFECT HOLE', href: '/holes/#side-effect-hole', x: 145, y: 167.6 },
+]
+
 // The headline plays with leave / leaf, hole / whole, and on / with purpose.
 const phrases = [
   title,
@@ -26,9 +34,19 @@ const phrases = [
       <svg class="over" viewBox="0 0 300 300" fill="none">
         <path class="leader draw" d="M181 105.800 214 58H292" pathLength="1" />
         <circle class="pin" cx="181" cy="105.800" r="2.400" />
-        <text x="216" y="49">A HOLE, ON PURPOSE</text>
+        <text class="label" x="216" y="49" data-default="A HOLE, ON PURPOSE">A HOLE, ON PURPOSE</text>
       </svg>
-      <span class="leaf-in"><span class="leaf-tilt"><Image src={monstera} alt="" width={460} height={460} loading="eager" /></span></span>
+      <span class="leaf-in"><span class="leaf-tilt"><span class="leaf-sway">
+        <Image src={monstera} alt="" width={460} height={460} loading="eager" />
+        <svg class="pins" viewBox="0 0 300 300" fill="none">
+          {kinds.map((kind, i) => (
+            <g data-kind={kind.label} data-href={kind.href} style={`--n:${i}`}>
+              <circle class="ring" cx={kind.x} cy={kind.y} r="4.200" />
+              <circle class="hit" cx={kind.x} cy={kind.y} r="6" />
+            </g>
+          ))}
+        </svg>
+      </span></span></span>
     </span><span class="letter" style="--i:2" aria-hidden="true">l</span><span class="letter" style="--i:3" aria-hidden="true">e</span><span class="letter" style="--i:4" aria-hidden="true">y</span>
   </p>
 
@@ -106,7 +124,13 @@ const phrases = [
   .leaf-in, .leaf-tilt { position: absolute; inset: 0; }
   .leaf-in { animation: unfurl 1.1s cubic-bezier(0.2, 1.3, 0.35, 1) 0.2s both; transform-origin: 50% 92%; }
   .leaf-tilt { transform-origin: 50% 92%; will-change: transform; }
-  .leaf img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 92%; animation: sway 7s ease-in-out 1.4s infinite alternate; }
+  .leaf-sway { position: absolute; inset: 0; transform-origin: 50% 92%; animation: sway 7s ease-in-out 1.4s infinite alternate; }
+  .leaf img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* A ring on each small hole of the leaf: hover names the kind of hole, a click opens it in the docs. */
+  .pins .hit { pointer-events: all; cursor: pointer; fill: transparent; }
+  .pins .ring { stroke: var(--holey-rose); stroke-width: 0.8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: hint 1.1s ease-out backwards; animation-delay: calc(2.9s + var(--n) * 0.22s); transition: opacity 0.15s; }
+  .pins g:hover .ring, .pins g.on .ring { opacity: 1; fill: color-mix(in srgb, var(--holey-rose) 30%, transparent); }
+  @keyframes hint { 0% { opacity: 0; transform: scale(0.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
   .leaf .under { z-index: -1; }
   .leaf .over { z-index: 2; }
   .leaf svg { position: absolute; left: -100%; top: -100%; width: 300%; height: 300%; overflow: visible; pointer-events: none; }
@@ -186,6 +210,13 @@ const phrases = [
 <script>
   const hero = document.querySelector<HTMLElement>('.hero')
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // The small holes of the leaf name the four kinds of holes and lead to their docs.
+  const label = hero?.querySelector<SVGTextElement>('.label')
+  hero?.querySelectorAll<SVGGElement>('.pins g').forEach((pin) => {
+    pin.addEventListener('pointerenter', () => { if (label) label.textContent = pin.dataset.kind ?? '' })
+    pin.addEventListener('pointerleave', () => { if (label) label.textContent = label.dataset.default ?? '' })
+    pin.addEventListener('click', () => { location.href = pin.dataset.href ?? '/holes/' })
+  })
   if (hero && !calm) {
     // The leaf leans a little towards the pointer. The lean eases towards its target
     // frame by frame, so fast or uneven pointer movement never makes it jump.

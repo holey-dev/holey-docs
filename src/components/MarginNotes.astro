@@ -14,7 +14,6 @@ const { label = 'Go deeper', links } = Astro.props
     {links.map((link) => (
       <li>
         <a href={link.href}>{link.text}</a>
-        {link.note && <span>{link.note}</span>}
       </li>
     ))}
   </ul>
@@ -22,18 +21,11 @@ const { label = 'Go deeper', links } = Astro.props
 
 <style>
   .margin { font-size: 0.8125rem; line-height: 1.45; }
-  ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
+  ul { list-style: none; margin: 0.7rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
   li { display: grid; gap: 0.1rem; }
-  a {
-    justify-self: start;
-    color: var(--holey-ink);
-    text-decoration: underline;
-    text-decoration-color: var(--holey-line-strong);
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 0.15s;
-  }
-  a:hover { text-decoration-color: var(--holey-rose); }
-  li span { color: var(--holey-faint); }
+  a { justify-self: start; color: var(--holey-muted); text-decoration: none; transition: color 0.15s; }
+  a::before { content: '→ '; color: var(--holey-faint); }
+  a:hover { color: var(--holey-ink); }
 
   @media (min-width: 72rem) {
     .margin {

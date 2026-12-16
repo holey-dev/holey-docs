@@ -14,7 +14,7 @@ hero:
 ---
 
 import TechShowcase from '../../components/TechShowcase.astro'
-import FeatureList from '../../components/FeatureList.astro'
+import OpenHoles from '../../components/OpenHoles.astro'
 import MarginNotes from '../../components/MarginNotes.astro'
 
 <section class="holey-section">
@@ -53,9 +53,10 @@ const refund: number = todo("calculate the refund");            // must not run 
 </section>
 
 <section class="holey-section">
-  <span class="holey-label">03 — What you get</span>
-  <h2>Unfinished, and under control.</h2>
-  <FeatureList />
+  <span class="holey-label">03 — What is left</span>
+  <h2>This project has holes too.</h2>
+  <p class="holey-lede">Holey is built the way it asks you to build: what is unfinished is named, listed and visible. This is the list.</p>
+  <OpenHoles />
   <MarginNotes links={[
     { href: '/getting-started/', text: 'Getting started', note: 'Install it and leave a first hole.' },
     { href: '/tooling/', text: 'Checklists and release builds', note: 'The list of what is left, and what a release does with it.' },

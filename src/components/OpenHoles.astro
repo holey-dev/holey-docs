@@ -1,0 +1,66 @@
+---
+// The last section of the start page: Holey's own open holes, shown the way Holey lists them.
+const holes = [
+  { severity: 'warning', kind: 'todo', code: 'HOLEY0308', text: 'Publish the packages to npm, NuGet and RubyGems', note: 'The install commands in these docs do not work yet.' },
+  { severity: 'info', kind: 'hole', code: 'HOLEY0206', text: 'Holes in HTML and CSS', note: 'They run today, as experiments. Names and syntax may still change.', href: '/web/html/' },
+  { severity: 'warning', kind: 'missing', code: 'HOLEY0501', text: 'Holes in JavaScript itself', note: 'An idea on paper, not an implementation.', href: '/web/ecmascript/' },
+  { severity: 'info', kind: 'comment', code: 'HOLEY0307', text: '[Idea] Your language', note: 'The specification is written. The port is not.', href: '/concepts/specification/' },
+]
+const warnings = holes.filter((hole) => hole.severity === 'warning').length
+---
+
+<div class="open not-content">
+  <header><span>$ holey</span><span>holey.dev</span></header>
+  <ul>
+    {holes.map((hole) => (
+      <li data-severity={hole.severity}>
+        <span class="mark" aria-hidden="true">{hole.severity === 'warning' ? '⚠︎' : '◌'}</span>
+        <span class="kind">{hole.kind}</span>
+        <span class="text">
+          {hole.href ? <a href={hole.href}>{hole.text}</a> : <strong>{hole.text}</strong>}
+          <small>{hole.note}</small>
+        </span>
+        <code>{hole.code}</code>
+      </li>
+    ))}
+  </ul>
+  <footer>{holes.length} holes · {warnings} warnings · the page runs anyway</footer>
+</div>
+
+<style>
+  .open {
+    border: 1px solid var(--holey-line);
+    border-radius: var(--holey-radius);
+    background: var(--holey-surface);
+    overflow: hidden;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.8125rem;
+  }
+  header, footer { display: flex; justify-content: space-between; padding: 0.7rem 1.1rem; color: var(--holey-faint); font-size: 0.75rem; }
+  header { border-bottom: 1px solid var(--holey-line); }
+  footer { border-top: 1px solid var(--holey-line); }
+  ul { list-style: none; margin: 0; padding: 0.4rem 0; }
+  li {
+    display: grid;
+    grid-template-columns: 1.2rem 4.5rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.65rem 1.1rem;
+    border-inline-start: 2px solid transparent;
+  }
+  li[data-severity='warning'] { border-inline-start-color: var(--holey-rose); }
+  li[data-severity='info'] { border-inline-start-color: var(--holey-leaf); }
+  li[data-severity='warning'] .mark { color: var(--holey-rose-text); }
+  li[data-severity='info'] .mark { color: var(--holey-leaf); }
+  .kind { color: var(--holey-muted); }
+  .text { display: grid; gap: 0.15rem; font-family: var(--__sl-font); font-size: 0.9375rem; }
+  .text a, .text strong { color: var(--holey-ink); font-weight: 500; justify-self: start; }
+  .text a { text-decoration: underline; text-decoration-color: var(--holey-line-strong); text-underline-offset: 0.2em; }
+  .text a:hover { text-decoration-color: var(--holey-rose); }
+  small { font-size: 0.8125rem; color: var(--holey-muted); }
+  code { background: none; padding: 0; font-size: 0.75rem; color: var(--holey-faint); }
+  @media (max-width: 40rem) {
+    li { grid-template-columns: 1.2rem minmax(0, 1fr); }
+    .kind, code { display: none; }
+  }
+</style>
