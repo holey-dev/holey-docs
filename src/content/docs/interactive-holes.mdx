@@ -3,6 +3,7 @@ title: Interactive holes and the Sidecar
 description: Provide the value of a hole while the program runs — in the Sidecar, the terminal, or the page itself.
 ---
 
+import MarginNote from '../../components/MarginNote.astro'
 import SlotByFramework from '../../components/SlotByFramework.astro'
 
 Hot reloading tightens the feedback loop by applying a code change without restarting the
@@ -116,13 +117,16 @@ motorcycle. It shows three things:
   asynchronous work started, completed or failed.
 - **Inputs** — a form for every hole that is waiting for a value.
 
+<MarginNote label="Other languages">
+The messages are plain JSON and documented in the [specification](/concepts/specification/#sidecar-protocol),
+so a Sidecar connector for another language is a small piece of work.
+</MarginNote>
+
 Your program hosts a WebSocket endpoint; the Sidecar connects to it through the address in its
 URL: `https://sidecar.holey.dev/?connection=ws://localhost:9696/sidecar`. Several programs, in
 different languages, can be connected to one Sidecar at the same time. Where a program cannot
 host an endpoint — in the browser, behind a firewall — both sides connect to a relay instead.
 
-The messages are plain JSON and documented in the [specification](/concepts/specification/#sidecar-protocol),
-so a Sidecar connector for another language is a small piece of work.
 
 ## Record and replay
 

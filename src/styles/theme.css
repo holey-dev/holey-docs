@@ -435,3 +435,49 @@ starlight-theme-select select { font-size: 0.8125rem; }
 }
 :root:has(.hero) .main-frame { overflow-x: clip; }
 
+
+/* ── Notes in the margin, after Edward Tufte ──
+   There is no "On this page" column. Where a page had one, the space beside the text
+   is a margin, and the notes of the text stand in it, next to the place they belong to. */
+@media (min-width: 50rem) {
+  :root { --sl-mobile-toc-height: 0rem; }
+}
+.right-sidebar { display: none; }
+/* In the text, where there is no margin: a quiet remark. */
+.margin-note {
+  display: block;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 1px solid var(--holey-line-strong);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--holey-muted);
+}
+.margin-note > .holey-label { display: block; margin-bottom: 0.3rem; }
+.margin-note > * + * { margin-top: 0.4rem !important; }
+.margin-note code { font-size: 0.9em; }
+@media (min-width: 72rem) {
+  [data-has-toc] .sl-markdown-content :is(.starlight-aside, .margin-note) {
+    float: inline-end;
+    clear: inline-end;
+    width: 13.5rem;
+    margin: 0.3rem -16.5rem 1rem 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--holey-muted);
+  }
+  [data-has-toc] .sl-markdown-content .starlight-aside__title {
+    margin-bottom: 0.35rem;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--holey-faint);
+  }
+  [data-has-toc] .sl-markdown-content .starlight-aside--caution .starlight-aside__title { color: var(--holey-rose-text); }
+  [data-has-toc] .sl-markdown-content .starlight-aside__icon { display: none; }
+  [data-has-toc] .sl-markdown-content .starlight-aside__content { color: var(--holey-muted); }
+}

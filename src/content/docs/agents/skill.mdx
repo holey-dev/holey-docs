@@ -5,6 +5,8 @@ sidebar:
   badge: { text: New, variant: tip }
 ---
 
+import MarginNote from '../../../components/MarginNote.astro'
+
 Ask an agent for a checkout flow before the tax rules are decided, and you usually get tax
 rules: plausible, invented, and looking finished. The Holey skill changes that one habit.
 With it, the agent writes a program that runs and leaves a **hole** wherever something is
@@ -54,6 +56,11 @@ those, so nothing has to be rewritten later.
 
 ## Install
 
+<MarginNote label="Fewer copies">
+Copilot and Cursor also read `.claude/skills/`, and Copilot reads `.agents/skills/`. Two
+copies, in `.claude/skills/` and `.agents/skills/`, therefore cover all four.
+</MarginNote>
+
 Copy the folder `skills/holey` from the
 [holey-skill](https://github.com/holey-dev/holey-skill) repository to where your agent looks
 for skills. The skill is the same everywhere; only the folder differs.
@@ -64,9 +71,6 @@ for skills. The skill is the same everywhere; only the folder differs.
 | Codex | `.agents/skills/holey/` | `~/.agents/skills/holey/` |
 | GitHub Copilot | `.github/skills/holey/` | `~/.copilot/skills/holey/` |
 | Cursor | `.cursor/skills/holey/` | `~/.cursor/skills/holey/` |
-
-Copilot and Cursor also read `.claude/skills/`, and Copilot reads `.agents/skills/`. Two
-copies, in `.claude/skills/` and `.agents/skills/`, therefore cover all four.
 
 :::note
 The repository is private for now. The folders are taken from each vendor's documentation as

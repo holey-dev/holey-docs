@@ -27,6 +27,7 @@ export default defineConfig({
 				Hero: './src/components/Hero.astro',
 				Header: './src/components/Header.astro',
 				Footer: './src/components/Footer.astro',
+				PageSidebar: './src/components/PageSidebar.astro',
 			},
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],

@@ -1,0 +1,13 @@
+---
+// A remark beside the text, after Edward Tufte's sidenotes. On wide screens it stands in
+// the margin next to the block that follows it; on narrow ones it is a quiet note in the text.
+interface Props {
+  label?: string
+}
+const { label = 'Note' } = Astro.props
+---
+
+<aside class="margin-note" aria-label={label}>
+  <span class="holey-label">{label}</span>
+  <slot />
+</aside>

@@ -3,6 +3,7 @@ title: Checklists and release builds
 description: See every hole while you write, and keep prototype code out of production.
 ---
 
+import MarginNote from '../../components/MarginNote.astro'
 import SlotByFramework from '../../components/SlotByFramework.astro'
 
 Holes are only useful if they cannot be overlooked. Holey reports them where you already look:
@@ -185,6 +186,8 @@ in the editor, in the build output and in CI.
 </SlotByFramework>
 
 ## Release builds
+
+<MarginNote label="Shipping a hole"></MarginNote>
 
 A prototype may be full of holes; a release must not contain any by accident. Holey raises
 every hole to a **warning** in release mode and leaves the decision to fail the build to the

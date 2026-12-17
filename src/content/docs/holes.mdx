@@ -3,11 +3,17 @@ title: The four kinds of holes
 description: Todo comments, hole comments, missing implementations and side-effect holes — what they are, how they are reported, and when to use which.
 ---
 
+import MarginNote from '../../components/MarginNote.astro'
 import SlotByFramework from '../../components/SlotByFramework.astro'
 
 Think of a fill-in-the-blanks exercise. A **hole** is a blank: a part of the program that is
 deliberately left open. Holey does not invent a new notation for most of them — it takes the
 blanks you already write and makes sure they are not forgotten.
+
+<MarginNote label="Why these numbers">
+The digits of a code borrow their meaning from HTTP status codes: 206 *Partial Content*,
+307 *Temporary Redirect*, 308 *Permanent Redirect*, 501 *Not Implemented*.
+</MarginNote>
 
 | Kind | Runs? | Code | Development | Release |
 |---|---|---|---|---|
@@ -15,9 +21,6 @@ blanks you already write and makes sure they are not forgotten.
 | [Hole comment](#hole-comment) | no | `HOLEY0307` | info | warning |
 | [Missing implementation](#missing-implementation) | fails when reached | `HOLEY0501` | warning | warning |
 | [Side-effect hole](#side-effect-hole) | yes | `HOLEY0206` | info | warning |
-
-The digits of a code borrow their meaning from HTTP status codes: 206 *Partial Content*,
-307 *Temporary Redirect*, 308 *Permanent Redirect*, 501 *Not Implemented*.
 
 ## Todo comment
 
@@ -48,12 +51,14 @@ The digits of a code borrow their meaning from HTTP status codes: 206 *Partial C
   </Fragment>
 </SlotByFramework>
 
+<MarginNote label="What counts">
+The keyword has to be the first word of the comment. `// this is not a TODO` is not a hole,
+and neither is a commented-out hole.
+</MarginNote>
+
 Nothing about a todo comment is specific to Holey, which is the point: existing code and
 existing tools keep working. Holey reports each one as a **warning**, because nobody has decided
 yet what should happen with it.
-
-The keyword has to be the first word of the comment. `// this is not a TODO` is not a hole,
-and neither is a commented-out hole.
 
 ## Hole comment
 

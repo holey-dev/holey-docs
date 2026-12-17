@@ -2,12 +2,55 @@
 import Default from '@astrojs/starlight/components/Sidebar.astro'
 import FrameworkSelect from './FrameworkSelect.astro'
 import Wordmark from './Wordmark.astro'
+
+// The headings of this page. They are moved under the page's own entry in the list below.
+type Heading = { depth: number; slug: string; text: string; children: Heading[] }
+const items: Heading[] = (Astro.locals.starlightRoute.toc?.items ?? []).filter((item: Heading) => item.slug !== '_top')
 ---
 <div class="sidebar-brand">
   <a href="/" aria-label="Holey, home"><Wordmark /></a>
 </div>
 <FrameworkSelect />
 <Default {...Astro.props}><slot /></Default>
+{items.length > 0 && (
+  <nav class="page-toc" aria-label="On this page" data-page-toc>
+    <ul>
+      {items.map((item) => (
+        <li>
+          <a href={`#${item.slug}`}>{item.text}</a>
+          {item.children.length > 0 && (
+            <ul>
+              {item.children.map((child) => (
+                <li><a href={`#${child.slug}`}>{child.text}</a></li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+<script is:inline>
+  ;(() => {
+    const toc = document.querySelector('[data-page-toc]')
+    if (!toc) return
+    // Under the entry of the page that is open.
+    const current = toc.parentElement.querySelector('a[aria-current="page"]')
+    if (current) current.after(toc)
+    // The heading that is being read is marked.
+    const links = new Map([...toc.querySelectorAll('a')].map((link) => [decodeURIComponent(link.hash.slice(1)), link]))
+    const mark = () => {
+      let active
+      for (const [id, link] of links) {
+        const heading = document.getElementById(id)
+        if (heading && heading.getBoundingClientRect().top < 140) active = link
+      }
+      for (const link of links.values()) link.toggleAttribute('data-active', link === active)
+    }
+    addEventListener('scroll', mark, { passive: true })
+    addEventListener('DOMContentLoaded', mark)
+  })()
+</script>
 
 <style>
   .sidebar-brand { display: none; }
@@ -19,6 +62,23 @@ import Wordmark from './Wordmark.astro'
       padding: 0.6rem 1rem 0.9rem;
     }
   }
+  .page-toc { margin: 0.15rem 0 0.5rem; padding-inline-start: 0.9rem; }
+  .page-toc ul { list-style: none; margin: 0; padding: 0; border-inline-start: 1px solid var(--holey-line); }
+  .page-toc ul ul { border: 0; padding-inline-start: 0.75rem; }
+  .page-toc a {
+    display: block;
+    margin-inline-start: -1px;
+    padding: 0.2rem 0.75rem;
+    border-inline-start: 1px solid transparent;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--holey-muted);
+    text-decoration: none;
+  }
+  .page-toc ul ul a { font-size: 0.75rem; color: var(--holey-faint); }
+  .page-toc a:hover { color: var(--holey-ink); }
+  .page-toc a[data-active] { color: var(--holey-ink); border-inline-start-color: var(--holey-rose); }
+  .page-toc ul ul a[data-active] { border-inline-start-color: transparent; }
   .sidebar-brand a { text-decoration: none; align-self: flex-start; }
   .sidebar-brand :global(.wordmark) { font-size: 2rem; }
 </style>

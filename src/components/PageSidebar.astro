@@ -1,0 +1,14 @@
+---
+// There is no "On this page" column: the headings of a page are listed in the left
+// sidebar, under the page's own entry, and the right margin is kept for notes.
+// Only phones, where the sidebar is behind the menu button, keep the bar at the top.
+import MobileTableOfContents from '@astrojs/starlight/components/MobileTableOfContents.astro'
+---
+
+{Astro.locals.starlightRoute.toc && <div class="phone-toc"><MobileTableOfContents /></div>}
+
+<style>
+  @media (min-width: 50rem) {
+    .phone-toc { display: none; }
+  }
+</style>
