@@ -10,6 +10,23 @@ const brand = (color: string, path: string) =>
 const letters = (text: string, size = 8.5) =>
   `<text x="12" y="15.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="${size}" font-weight="700" fill="currentColor" stroke="none">${text}</text>`
 
+// What Holey reports for each example in development: position, kind and
+// description as the checklist prints them. `mark` is the text that gets the
+// squiggle; it defaults to the quoted description.
+const KINDS = {
+  todo: { code: 'HOLEY0308', level: 'warning', label: 'todo comment' },
+  comment: { code: 'HOLEY0307', level: 'info', label: 'hole comment' },
+  hole: { code: 'HOLEY0206', level: 'info', label: 'hole' },
+  missing: { code: 'HOLEY0501', level: 'warning', label: 'missing' },
+} as const
+const found = (at: string, kind: keyof typeof KINDS, text: string, mark = `"${text}"`) => ({
+  at,
+  kind,
+  text,
+  mark,
+  ...KINDS[kind],
+})
+
 export const technologies = [
   {
     id: 'typescript',
@@ -25,6 +42,13 @@ export const technologies = [
     install: 'npm install holey',
     href: '/learn/typescript/',
     cta: 'Open the tutorial and playground',
+    holes: [
+      found('4:3', 'hole', 'validate the cart'),
+      found('7:19', 'hole', "read the tax rate for the customer's country"),
+      found('9:25', 'hole', 'let the customer pick a carrier'),
+      found('13:20', 'hole', 'calculate shipping for the chosen carrier'),
+      found('21:10', 'missing', 'calculate the refund for a returned order'),
+    ],
     code: `import { hole, todo, choose } from "holey";
 
 export async function checkout(cart: Cart): Promise<Receipt> {
@@ -62,6 +86,13 @@ export function refund(order: Order): number {
     install: 'npm install holey',
     href: '/learn/typescript/#try-it-yourself',
     cta: 'Open the playground',
+    holes: [
+      found('5:3', 'hole', 'validate the cart'),
+      found('8:19', 'hole', "read the tax rate for the customer's country"),
+      found('10:25', 'hole', 'get the weather from a weather service'),
+      found('14:20', 'hole', 'calculate shipping for the weather'),
+      found('21:34', 'missing', 'calculate the refund for a returned order'),
+    ],
     code: `import { hole, todo, prompt } from "holey";
 
 /** @param {Cart} cart */
@@ -98,6 +129,13 @@ export const refund = (order) => todo("calculate the refund for a returned order
     install: 'dotnet add package Holey',
     href: '/learn/csharp/',
     cta: 'Open the tutorial',
+    holes: [
+      found('6:5', 'hole', 'validate the cart'),
+      found('9:19', 'hole', "read the tax rate for the customer's country"),
+      found('11:19', 'hole', 'let the customer pick a carrier'),
+      found('14:20', 'hole', 'calculate shipping for the chosen carrier'),
+      found('22:5', 'missing', 'calculate the refund for a returned order'),
+    ],
     code: `using Holey;
 using Holey.Sidecar;
 
@@ -135,6 +173,13 @@ public static decimal Refund(Order order) =>
     install: 'bundle add holey',
     href: '/learn/ruby/',
     cta: 'Open the tutorial',
+    holes: [
+      found('4:3', 'hole', 'validate the cart'),
+      found('7:14', 'hole', "read the tax rate for the customer's country"),
+      found('9:13', 'hole', 'let the customer pick a carrier'),
+      found('12:14', 'hole', 'calculate shipping for the chosen carrier'),
+      found('19:21', 'missing', 'calculate the refund for a returned order'),
+    ],
     code: `require "holey"
 
 def checkout(cart)
@@ -169,6 +214,13 @@ def refund(order) = todo "calculate the refund for a returned order"`,
     install: 'cargo add holey',
     href: '/learn/rust/',
     cta: 'Open the tutorial',
+    holes: [
+      found('3:4', 'comment', 'validate the cart', 'TODO [Idea]: validate the cart'),
+      found('7:20', 'hole', "read the tax rate for the customer's country"),
+      found('9:20', 'hole', 'calculate shipping for the chosen carrier'),
+      found('11:15', 'hole', 'add the surcharge for bulky items'),
+      found('18:5', 'missing', 'calculate the refund for a returned order'),
+    ],
     code: `use holey::hole;
 
 // TODO [Idea]: validate the cart
@@ -203,6 +255,13 @@ pub fn refund(order: &Order) -> f64 {
     install: 'npm install @holey/html',
     href: '/learn/html/',
     cta: 'Open the tutorial and playground',
+    holes: [
+      found('3:6', 'todo', 'add a photo of the plant', 'TODO: add a photo of the plant'),
+      found('4:6', 'comment', 'show related plants', 'TODO [Idea]: show related plants'),
+      found('6:1', 'hole', 'price table from the billing service'),
+      found('13:1', 'hole', 'customer reviews'),
+      found('15:1', 'missing', 'payment form'),
+    ],
     code: `<h1>Monstera deliciosa</h1>
 
 <!-- TODO: add a photo of the plant -->
@@ -235,6 +294,16 @@ pub fn refund(order: &Order) -> f64 {
     install: 'npm install postcss-holey',
     href: '/learn/css/',
     cta: 'Open the tutorial and playground',
+    holes: [
+      found('1:4', 'todo', 'agree on a spacing scale with design', 'TODO: agree on a spacing scale with design'),
+      found('4:3', 'hole', 'card padding from the spacing scale'),
+      found('6:3', 'hole', 'brand colour from the design team'),
+      found('7:3', 'hole', 'card border'),
+      found('7:3', 'hole', 'border colour token'),
+      found('11:3', 'comment', 'hover and focus states', 'TODO [Design]: hover and focus states'),
+      found('13:3', 'hole', 'call-to-action colour'),
+      found('14:16', 'missing', 'licensed web font'),
+    ],
     code: `/* TODO: agree on a spacing scale with design */
 
 .card {
@@ -254,8 +323,8 @@ pub fn refund(order: &Order) -> f64 {
   {
     id: 'claude',
     cluster: 'conversations',
-    x: 20,
-    y: 81,
+    x: 22,
+    y: 78,
     name: 'Claude Code',
     detail: 'plugin',
     state: '',
@@ -285,8 +354,8 @@ Recently closed
   {
     id: 'vscode',
     cluster: 'conversations',
-    x: 58,
-    y: 84,
+    x: 66,
+    y: 82,
     name: 'VS Code',
     detail: 'extension',
     state: '',
@@ -313,8 +382,8 @@ OPEN
   {
     id: 'codex',
     cluster: 'conversations',
-    x: 14,
-    y: 94,
+    x: 16,
+    y: 92,
     name: 'Codex',
     detail: 'hook + skill',
     state: '',
@@ -343,8 +412,8 @@ That settles: SQLite or JSON for storage?`,
   {
     id: 'gemini',
     cluster: 'conversations',
-    x: 45,
-    y: 95,
+    x: 48,
+    y: 93,
     name: 'Gemini CLI',
     detail: 'extension',
     state: '',

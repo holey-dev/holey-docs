@@ -18,9 +18,11 @@ import OpenHoles from '../../components/OpenHoles.astro'
 import MarginNotes from '../../components/MarginNotes.astro'
 
 <section class="holey-section">
-  <span class="holey-label">01 — The idea</span>
-  <h2>A hole is a blank you can run.</h2>
-  <p class="holey-lede">A comment is forgotten. A thrown error stops everything behind it. A hole says what is missing, lets the program run anyway, and stays on the list until it is filled.</p>
+  <figure class="holey-quote">
+    <blockquote>What runs, the code or the comments?</blockquote>
+    <figcaption>Brian Kernighan</figcaption>
+  </figure>
+  <p class="holey-lede">The code. So a comment is forgotten, and a thrown error stops everything behind it. A hole says what is missing, lets the program run anyway, and stays on the list until it is filled.</p>
 
 ```ts
 hole("validate the cart");                                      // reported, and the program continues
@@ -37,9 +39,8 @@ const refund: number = todo("calculate the refund");            // must not run 
 </section>
 
 <section class="holey-section">
-  <span class="holey-label">02 — Where holes grow</span>
-  <h2>One idea, many places.</h2>
-  <p class="holey-lede">Pick a technology to see how a hole looks there. The tutorials for JavaScript, HTML and CSS let you edit and run it in your browser.</p>
+  <h2>How a hole looks where you work</h2>
+  <p class="holey-lede">Pick a technology. The code shows its holes, and the list below it is what Holey reports for them.</p>
   <TechShowcase />
   <MarginNotes label="Tutorials" links={[
     { href: '/learn/typescript/', text: 'TypeScript and JavaScript' },
@@ -54,9 +55,8 @@ const refund: number = todo("calculate the refund");            // must not run 
 </section>
 
 <section class="holey-section">
-  <span class="holey-label">03 — What is left</span>
-  <h2>This project has holes too.</h2>
-  <p class="holey-lede">Holey is built the way it asks you to build: what is unfinished is named, listed and visible. This is the list.</p>
+  <h2>Holey's own holes</h2>
+  <p class="holey-lede">Holey is unfinished too. This is the list of what is still open.</p>
   <OpenHoles />
   <MarginNotes links={[
     { href: '/getting-started/', text: 'Getting started', note: 'Install it and leave a first hole.' },

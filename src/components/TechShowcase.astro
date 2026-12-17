@@ -6,11 +6,32 @@ import { CODE_THEMES } from './code-utils'
 import { technologies } from './technologies'
 
 const rendered = await Promise.all(
-  technologies.map(async (tech) => ({
-    ...tech,
-    html: await codeToHtml(tech.code, { lang: tech.lang, themes: CODE_THEMES }),
-    long: tech.code.split('\n').length > 12,
-  }))
+  technologies.map(async (tech) => {
+    const lines = tech.code.split('\n')
+    // Each reported hole gets a squiggle under its description in the code.
+    const holes = (tech.holes ?? []).map((hole, index) => {
+      let row = Number(hole.at.split(':')[0]) - 1
+      while (row < lines.length && !lines[row].includes(hole.mark)) row++
+      if (row === lines.length) throw new Error(`${tech.id}: "${hole.mark}" is not in the example`)
+      const start = lines[row].indexOf(hole.mark)
+      return { ...hole, index, row, start, end: start + hole.mark.length }
+    })
+    const warnings = holes.filter((hole) => hole.level === 'warning').length
+    return {
+      ...tech,
+      holes,
+      summary: `${holes.length} holes · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}, ${holes.length - warnings} info`,
+      html: await codeToHtml(tech.code, {
+        lang: tech.lang,
+        themes: CODE_THEMES,
+        decorations: holes.map((hole) => ({
+          start: { line: hole.row, character: hole.start },
+          end: { line: hole.row, character: hole.end },
+          properties: { class: `tk-mark is-${hole.level}`, 'data-hole': String(hole.index) },
+        })),
+      }),
+    }
+  })
 )
 ---
 
@@ -53,6 +74,25 @@ const rendered = await Promise.all(
             <code class="tk-install">{tech.install}</code>
           </header>
           <div class="tk-code holey-code" set:html={tech.html} />
+          {tech.holes.length > 0 && (
+            <div class="tk-holes">
+              <div class="tk-holes-head">
+                <span class="holey-label">Holes</span>
+                <span>{tech.summary}</span>
+              </div>
+              <ol>
+                {tech.holes.map((hole) => (
+                  <li class={`is-${hole.level}`} data-hole={hole.index} tabindex="0">
+                    <span class="tk-dot" aria-hidden="true" />
+                    <span class="tk-text">{hole.text}</span>
+                    <span class="tk-kind">{hole.label}</span>
+                    <span class="tk-id">{hole.code}</span>
+                    <span class="tk-at">{hole.at}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           <footer>
             <a href={tech.href}>{tech.cta} <span aria-hidden="true">→</span></a>
           </footer>
@@ -72,7 +112,35 @@ const rendered = await Promise.all(
         const panels = [...root.querySelectorAll('[role=tabpanel]')]
 
         function select(index, focus) {
-          tabs.forEach((tab, i) => {
+          // A row in the list and its squiggle in the code light up together.
+        panels.forEach((panel) => {
+          const code = panel.querySelector('.tk-code')
+          const of = (id) => panel.querySelectorAll(`[data-hole="${id}"]`)
+          function light(id, on, reveal) {
+            of(id).forEach((one) => one.classList.toggle('is-lit', on))
+            const mark = panel.querySelector(`.tk-mark[data-hole="${id}"]`)
+            if (!on || !reveal || !mark || !code) return
+            const box = code.getBoundingClientRect()
+            const at = mark.getBoundingClientRect()
+            if (at.top < box.top || at.bottom > box.bottom) {
+              const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+              code.scrollTo({ top: code.scrollTop + at.top - box.top - box.height / 2, behavior: calm ? 'auto' : 'smooth' })
+            }
+          }
+          panel.querySelectorAll('[data-hole]').forEach((one) => {
+            const id = one.dataset.hole
+            const row = one.matches('li')
+            one.addEventListener('pointerenter', () => light(id, true, row))
+            one.addEventListener('pointerleave', () => light(id, false))
+            if (row) {
+              one.addEventListener('focus', () => light(id, true, true))
+              one.addEventListener('blur', () => light(id, false))
+              one.addEventListener('click', () => light(id, true, true))
+            }
+          })
+        })
+
+        tabs.forEach((tab, i) => {
             tab.setAttribute('aria-selected', String(i === index))
             tab.tabIndex = i === index ? 0 : -1
           })
@@ -116,7 +184,7 @@ const rendered = await Promise.all(
     position: sticky;
     top: 1rem;
     align-self: start;
-    height: 27rem;
+    height: 35rem;
   }
   .tk-map button, .tk-add {
     position: absolute;
@@ -163,14 +231,17 @@ const rendered = await Promise.all(
       gap: 0.4rem;
       padding: 0.75rem;
     }
-    .tk-panel { border-inline-start: 0; border-top: 1px solid var(--holey-line); min-height: 0; }
+    .tk-layout .tk-panel { border-inline-start: 0; border-top: 1px solid var(--holey-line); height: auto; }
+    .tk-layout .tk-code { max-height: 20rem; }
+    .tk-layout .tk-id { display: none; }
+    .tk-layout .tk-holes li { grid-template-columns: auto minmax(0, 1fr) auto 2.6rem; }
     .tk-map button, .tk-add { position: static; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tk-map button { transition: none; }
   }
 
-  .tk-panel { display: flex; flex-direction: column; min-width: 0; min-height: 27rem; background: var(--holey-surface); border-inline-start: 1px solid var(--holey-line); }
+  .tk-panel { display: flex; flex-direction: column; min-width: 0; height: 35rem; background: var(--holey-surface); border-inline-start: 1px solid var(--holey-line); }
   .tk-panel[hidden] { display: none; }
   .tk-panel header, .tk-panel footer {
     display: flex;
@@ -196,7 +267,52 @@ const rendered = await Promise.all(
   /* A logo drawn in ink would vanish on the selected, ink-coloured chip. */
   .tk-map [aria-selected='true'] :global(svg[fill='var(--holey-ink)']) { fill: currentColor; }
   /* The panel keeps its height; longer examples scroll inside it. */
-  .tk-code { max-height: 21.5rem; overflow: auto; scrollbar-width: thin; }
+  .tk-code { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+
+  /* Squiggles: rose where a hole needs attention, green where the program runs on. */
+  .tk-code :global(.tk-mark) {
+    text-decoration: underline wavy var(--holey-leaf);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+    border-radius: 2px;
+    transition: background-color 0.15s;
+  }
+  .tk-code :global(.tk-mark.is-warning) { text-decoration-color: var(--holey-rose); }
+  .tk-code :global(.tk-mark.is-lit) { background: color-mix(in srgb, var(--holey-leaf) 16%, transparent); }
+  .tk-code :global(.tk-mark.is-warning.is-lit) { background: color-mix(in srgb, var(--holey-rose) 16%, transparent); }
+
+  .tk-holes { flex: none; border-top: 1px solid var(--holey-line); font-size: 0.75rem; }
+  .tk-holes-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1rem 0.25rem;
+    color: var(--holey-faint);
+  }
+  .tk-holes ol { list-style: none; margin: 0; padding: 0 0.5rem 0.4rem; max-height: 10.5rem; overflow: auto; scrollbar-width: thin; }
+  .tk-holes li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto 2.6rem;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    color: var(--holey-ink);
+    cursor: default;
+  }
+  .tk-holes li.is-lit, .tk-holes li:hover { background: color-mix(in srgb, var(--holey-ink) 6%, transparent); }
+  .tk-holes li:focus-visible { outline: 2px solid var(--holey-rose); outline-offset: -2px; }
+  .tk-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--holey-leaf); }
+  .is-warning > .tk-dot { border-color: var(--holey-rose); background: var(--holey-rose); }
+  .tk-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tk-kind { color: var(--holey-muted); }
+  .tk-id, .tk-at { font-family: var(--__sl-font-mono); font-size: 0.6875rem; color: var(--holey-faint); }
+  .tk-at { text-align: end; }
+  @media (prefers-reduced-motion: reduce) {
+    .tk-code :global(.tk-mark) { transition: none; }
+  }
   .tk-panel footer a { margin-inline-start: auto; color: var(--holey-ink); font-weight: 500; text-decoration: none; }
   .tk-panel footer a:hover { color: var(--holey-rose-text); }
 </style>

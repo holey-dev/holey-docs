@@ -27,10 +27,10 @@ const phrases = [
       <svg class="over" viewBox="0 0 300 300" fill="none">
         <a href="/concepts/monstera/" tabindex="-1">
           <title>Why a Monstera?</title>
-          <rect class="hit" x="206" y="36" width="96" height="26" />
-          <path class="leader draw" d="M181 105.800 214 58H292" pathLength="1" />
+          <rect class="hit" x="206" y="34" width="128" height="30" />
+          <path class="leader draw" d="M181 105.800 214 58H326" pathLength="1" />
           <circle class="pin" cx="181" cy="105.800" r="2.400" />
-          <text x="216" y="49">A HOLE, ON PURPOSE<tspan class="go" dx="3">→</tspan></text>
+          <text x="216" y="49">WHY A MONSTERA LEAF?<tspan class="go" dx="3">→</tspan></text>
         </a>
       </svg>
       <span class="leaf-in"><span class="leaf-tilt"><span class="leaf-sway">
@@ -98,6 +98,7 @@ const phrases = [
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    pointer-events: none; /* the letters' boxes overlap the leaf's label, which is a link */
     animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(var(--i) * 70ms + 80ms);
   }

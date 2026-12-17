@@ -359,6 +359,21 @@ h1#_top { font-weight: 600; letter-spacing: -0.025em; }
   line-height: 1.15;
   color: var(--holey-ink);
 }
+.holey-quote { margin: 0 0 1rem; }
+.holey-quote blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--holey-ink);
+}
+.holey-quote blockquote::before { content: '“'; }
+.holey-quote blockquote::after { content: '”'; }
+.holey-quote figcaption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--holey-faint); }
+.holey-quote figcaption::before { content: '— '; }
 .holey-section > .holey-lede { margin: 0 0 1.75rem; max-width: 36rem; color: var(--holey-muted); }
 
 /* ── No top bar ── */
