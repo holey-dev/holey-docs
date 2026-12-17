@@ -20,6 +20,8 @@ hero:
       link: /learn/
 ---
 
+import Tutorial from '../../components/Tutorial.astro'
+import { steps as ideaSteps } from '../../tutorials/landing'
 import TechShowcase from '../../components/TechShowcase.astro'
 import OpenHoles from '../../components/OpenHoles.astro'
 import MarginNotes from '../../components/MarginNotes.astro'
@@ -29,12 +31,7 @@ import MarginNotes from '../../components/MarginNotes.astro'
   <h2>A hole is a blank you can run.</h2>
   <p class="holey-lede">A comment is forgotten. A thrown error stops everything behind it. A hole says what is missing, lets the program run anyway, and stays on the list until it is filled.</p>
 
-```ts
-hole("validate the cart");                                      // reported, and the program continues
-const taxRate = hole("read the tax rate for the country", 0.2); // a stand-in value
-const carrier = await hole("pick a carrier", choose(carriers)); // ask a person
-const refund: number = todo("calculate the refund");            // must not run silently
-```
+<Tutorial steps={ideaSteps} lang="typescript" file="checkout.ts" />
 
   <MarginNotes links={[
     { href: '/holes/', text: 'The four kinds of holes', note: 'Todo, hole comment, missing implementation, side-effect hole.' },
