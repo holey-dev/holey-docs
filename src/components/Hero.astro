@@ -43,14 +43,14 @@ const phrases = [
   {tagline && <p class="tagline" set:html={tagline} />}
 
   <div class="actions">
-    {actions.map(({ link, text }) => (
-      <a href={link} class="solid">{text} <span aria-hidden="true">→</span></a>
-    ))}
     <button type="button" class="search-field hero-search" data-search-open>
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
       <span>Search the docs</span>
       <kbd>⌘K</kbd>
     </button>
+    {actions.map(({ link, text }) => (
+      <a href={link} class="solid">{text} <span aria-hidden="true">→</span></a>
+    ))}
   </div>
 </div>
 
@@ -177,8 +177,7 @@ const phrases = [
   }
 
   .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 1.9rem; }
-  .actions { width: 100%; max-width: 32rem; }
-  .hero-search { width: 100%; }
+  .hero-search { width: 19rem; max-width: 100%; }
   .solid {
     display: inline-flex;
     align-items: center;
