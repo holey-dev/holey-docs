@@ -5,7 +5,8 @@
 
 html[data-framework="typescript"] [data-slot-by-framework] > [data-fw="typescript"],
 html[data-framework="csharp"] [data-slot-by-framework] > [data-fw="csharp"],
-html[data-framework="ruby"] [data-slot-by-framework] > [data-fw="ruby"] {
+html[data-framework="ruby"] [data-slot-by-framework] > [data-fw="ruby"],
+html[data-framework="rust"] [data-slot-by-framework] > [data-fw="rust"] {
   display: block;
 }
 
@@ -40,7 +41,8 @@ html:not([data-framework]) [data-slot-by-framework] > [data-fw="typescript"] {
 html[data-framework="typescript"] .fw-switch button[data-framework-choice="typescript"],
 html:not([data-framework]) .fw-switch button[data-framework-choice="typescript"],
 html[data-framework="csharp"] .fw-switch button[data-framework-choice="csharp"],
-html[data-framework="ruby"] .fw-switch button[data-framework-choice="ruby"] {
+html[data-framework="ruby"] .fw-switch button[data-framework-choice="ruby"],
+html[data-framework="rust"] .fw-switch button[data-framework-choice="rust"] {
   background: var(--holey-ink);
   border-color: var(--holey-ink);
   color: var(--holey-bg);

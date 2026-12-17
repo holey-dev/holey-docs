@@ -54,6 +54,15 @@ changing code**. A hole that stands in for a side effect can ask a human for its
 
     `prompt` takes a JSON Schema as a hash and returns the answer with symbol keys.
   </Fragment>
+  <Fragment slot="rust">
+    Holes that ask a person are not built for Rust yet: there is no `prompt`, no `choose` and no
+    Sidecar connector. A stand-in value is what works today:
+
+    ```rust
+    let weather = hole!("get the weather from a weather service", Weather { celsius: 21, description: "sunny" });
+    let carrier = hole!("let the customer pick a carrier", "bike courier");
+    ```
+  </Fragment>
 </SlotByFramework>
 
 The program pauses at the hole, somebody enters a value, and the program continues with it.

@@ -40,6 +40,12 @@ The digits of a code borrow their meaning from HTTP status codes: 206 *Partial C
     def initialize; end
     ```
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    // TODO: get rid of this constructor; it belongs in another type
+    fn new() -> Self { Self }
+    ```
+  </Fragment>
 </SlotByFramework>
 
 Nothing about a todo comment is specific to Holey, which is the point: existing code and
@@ -68,6 +74,12 @@ and neither is a commented-out hole.
     ```ruby
     # TODO [Refactor]: get rid of this initialize method; it belongs in another class
     def initialize; end
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    // TODO [Refactor]: get rid of this constructor; it belongs in another type
+    fn new() -> Self { Self }
     ```
   </Fragment>
 </SlotByFramework>
@@ -120,6 +132,17 @@ base then means making one of three decisions per comment: fix it, tag it, or ke
     raise NotImplementedError, "archive sent mails"
     ```
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    fn refund(order: &Order) -> f64 {
+        todo!("calculate the refund for a returned order")
+    }
+    ```
+
+    Rust already has the missing implementation: `todo!` and `unimplemented!` are part of the
+    language and panic when they are reached. Holey adds no macro of its own here; the checklist
+    lists both.
+  </Fragment>
 </SlotByFramework>
 
 The program compiles and runs — until it reaches the missing part. That is why this kind is a
@@ -163,6 +186,20 @@ The program compiles and runs — until it reaches the missing part. That is why
 
     In Ruby the temporary implementation is a second argument or a block. A block that takes a
     parameter receives the hole and is an *extension*.
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    use holey::{hole, hole_async};
+
+    hole!("validate the incoming data");
+    let answer = hole!("generate a random number", 42);
+    let api_key = hole!("read the API key from the vault", env::var("API_KEY").unwrap_or_default());
+    hole_async!("save the form data", sleep(Duration::from_millis(500))).await;
+    ```
+
+    In Rust the temporary implementation is a second argument. It is an expression that is
+    evaluated when the hole is reached, so it needs no closure. Holes that ask a person are not
+    built for Rust yet.
   </Fragment>
 </SlotByFramework>
 

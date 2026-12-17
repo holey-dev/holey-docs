@@ -25,6 +25,12 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
     Ruby already has a placeholder for code that is not written yet. Holey reports it, and
     `todo` makes it visible at runtime as well.
   </Fragment>
+  <Fragment slot="rust">
+    ## Replacing `todo!()`
+
+    Rust already has a placeholder for code that is not written yet. Holey lists it, and `hole!`
+    is what you move to once the program has to keep running.
+  </Fragment>
 </SlotByFramework>
 
 <SlotByFramework>
@@ -99,6 +105,24 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
 
     `rubocop -A` converts `raise NotImplementedError, "…"` to `todo "…"`.
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    // before: reported as HOLEY0501, and panics when it is called
+    fn delete_user(id: u32) -> bool {
+        todo!()
+    }
+
+    // named: the checklist shows what is missing
+    fn delete_user(id: u32) -> bool {
+        todo!("delete the user and all of their data")
+    }
+
+    // once the rest of the program needs it to work
+    fn delete_user(id: u32) -> bool {
+        hole!("delete the user and all of their data", true)
+    }
+    ```
+  </Fragment>
 </SlotByFramework>
 
 ## Replacing `// TODO` comments
@@ -115,6 +139,10 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
   <Fragment slot="ruby">
     TODO comments are easy to forget and hard to track.
     Holey reports them, and `hole` turns them into something that runs.
+  </Fragment>
+  <Fragment slot="rust">
+    TODO comments are easy to forget and hard to track.
+    Holey reports them, and `hole!` turns them into something that runs.
   </Fragment>
 </SlotByFramework>
 
@@ -194,6 +222,26 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
 
     # let the hole carry the stand-in: HOLEY0206, and reported whenever it runs
     def list_users = hole "list users from database", []
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    // before: HOLEY0308, a warning
+    fn list_users() -> Vec<User> {
+        // TODO: list users from database
+        Vec::new()
+    }
+
+    // keep the note, say what it is: HOLEY0307, information
+    fn list_users() -> Vec<User> {
+        // TODO [Database]: list users from database
+        Vec::new()
+    }
+
+    // let the hole carry the stand-in: HOLEY0206, and reported whenever it runs
+    fn list_users() -> Vec<User> {
+        hole!("list users from database", Vec::new())
+    }
     ```
   </Fragment>
 </SlotByFramework>

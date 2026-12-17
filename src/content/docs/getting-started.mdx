@@ -98,6 +98,34 @@ import LanguagePicker from '../../components/LanguagePicker.astro';
 
     Prefer no methods on `Kernel`? `require "holey/core"` and call `Holey.hole` and `Holey.todo`.
   </Fragment>
+  <Fragment slot="rust">
+    <Steps>
+
+    1. Add the crate. It contains the macros and the `cargo holey` command:
+
+       ```sh
+       cargo add holey
+       ```
+
+    2. Import `hole!` wherever you need it:
+
+       ```rust
+       use holey::hole;
+       ```
+
+    3. Write the parts you know, and leave a hole for the rest:
+
+       ```rust
+       fn create_user(data: UserInput) -> User {
+           hole!("validate the input before saving");
+           hole!("save the user to the database", User { id: 1, name: data.name })
+       }
+       ```
+
+    </Steps>
+
+    The crate has no dependencies and needs Rust 1.80 or later.
+  </Fragment>
 </SlotByFramework>
 
 ## Your first hole
@@ -125,6 +153,13 @@ The simplest hole is a todo comment that actually *does something*:
     def send_welcome_email(user)
       hole "send a welcome email via the mail service"
     end
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    fn send_welcome_email(user: &User) {
+        hole!("send a welcome email via the mail service");
+    }
     ```
   </Fragment>
 </SlotByFramework>
@@ -176,6 +211,18 @@ Pass a second argument to give the hole a stand-in while the real implementation
     mail = hole("send the confirmation mail") { Thread.new { sleep 0.5 } }
     ```
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    // a value
+    let api_key = hole!("read the API key from the secrets manager", "dev-key-123");
+
+    // computed when the hole is reached: the stand-in is an expression, not a closure
+    let port = hole!("read the port from the config service", env::var("PORT").map_or(3000, |port| port.parse().unwrap()));
+
+    // asynchronous: any future, with any runtime
+    hole_async!("send the confirmation mail", sleep(Duration::from_millis(500))).await;
+    ```
+  </Fragment>
 </SlotByFramework>
 
 The description says what belongs here; the second argument is what happens until then. It is
@@ -224,6 +271,25 @@ always obvious which part of the code is real and which is a stand-in.
     users.rb
       4:3  ℹ hole  validate the input before saving  HOLEY0206
       5:3  ℹ hole  save the user to the database  HOLEY0206
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    Run the program, and every hole is listed the first time it is reached:
+
+    ```console
+    ◌ hole  validate the input before saving  (src/main.rs:8:5 in users)
+    ◍ hole  save the user to the database  (src/main.rs:9:5 in users)
+    ```
+
+    Or list all of them without running anything:
+
+    ```console
+    $ cargo holey src
+    src/main.rs
+      8:5  ℹ hole     validate the input before saving  HOLEY0206
+      9:5  ℹ hole     save the user to the database  HOLEY0206
+
+    2 holes · 0 errors, 0 warnings, 2 infos
     ```
   </Fragment>
 </SlotByFramework>

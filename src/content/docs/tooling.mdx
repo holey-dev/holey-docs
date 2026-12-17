@@ -82,6 +82,17 @@ in the editor, in the build output and in CI.
     | `Holey/Hole` | `HOLEY0206` | — |
     | `Holey/Description` | `HOLEY0404`, `HOLEY0422` | — |
   </Fragment>
+  <Fragment slot="rust">
+    Holes are not reported in the editor while you type yet. The checklist can write SARIF, which
+    code scanning and editors with a SARIF viewer show:
+
+    ```sh
+    cargo holey --format sarif --output holes.sarif
+    ```
+
+    `hole!` without a description, or with one that is not a string literal, does not compile, so
+    the usage errors `HOLEY0404` and `HOLEY0422` show up as ordinary compiler errors.
+  </Fragment>
 </SlotByFramework>
 
 ## On the command line
@@ -147,6 +158,30 @@ in the editor, in the build output and in CI.
     | `--format manifest` | `holes.json`, which the runtime can register |
     | `--kind`, `--tag` | filter by kind or tag |
   </Fragment>
+  <Fragment slot="rust">
+    ```console
+    $ cargo holey
+    checkout.rs
+      4:8   ℹ comment  [Idea] validate the cart  HOLEY0307
+      6:20  ℹ hole     read the tax rate for the customer's country  HOLEY0206
+      7:25  ⚠ missing  calculate shipping for the chosen carrier  HOLEY0501
+
+    3 holes · 0 errors, 1 warning, 2 infos
+    ```
+
+    `cargo install holey` provides `holey` and `cargo holey`. The checklist reads source text and
+    does not compile it, so it shows no expected types and no hole fits, and it finds holes by the
+    name of the macro.
+
+    | Option | Effect |
+    |---|---|
+    | `--release` | apply release severities; exit with 1 while a hole is left |
+    | `--format markdown` | a task list for a pull request or an issue |
+    | `--format sarif` | SARIF 2.1.0 for code scanning |
+    | `--format manifest` | `holes.json` |
+    | `--kind`, `--tag` | filter by kind or tag |
+    | `--max-warnings N` | exit with 1 above N warnings |
+  </Fragment>
 </SlotByFramework>
 
 ## Release builds
@@ -189,6 +224,15 @@ switch your tool chain already has.
     At runtime, `RAILS_ENV=production` (or `RACK_ENV`, `APP_ENV`, `HOLEY_MODE=release`) makes the
     console reporter warn whenever a hole is reached, and `Holey.configure(strict: true)` makes
     reaching a hole raise.
+  </Fragment>
+  <Fragment slot="rust">
+    ```sh
+    cargo holey --release
+    ```
+
+    At runtime, a hole compiled with `cargo build --release`, or run with `HOLEY_MODE=release`, makes
+    the console reporter warn whenever it is reached. `Config { strict: true, .. }` makes reaching
+    a hole panic.
   </Fragment>
 </SlotByFramework>
 

@@ -1,6 +1,6 @@
 ---
 title: API Reference
-description: Complete reference for hole, todo and Hole.Todo in TypeScript, C# and Ruby, with configuration, reporters and extensions.
+description: Complete reference for hole, todo and Hole.Todo in TypeScript, C#, Ruby and Rust, with configuration, reporters and extensions.
 ---
 
 import SlotByFramework from '../../components/SlotByFramework.astro'
@@ -93,6 +93,32 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
     `require "holey"` defines `hole` and `todo` as private methods of `Kernel`. With
     `require "holey/core"` they are only available as `Holey.hole` and `Holey.todo`.
   </Fragment>
+  <Fragment slot="rust">
+    ## `hole!`
+
+    ```rust
+    hole!(description)                  // (); execution continues
+    hole!(description, stand_in)        // the stand-in
+    hole_async!(description, future)    // a future with the same output
+    ```
+
+    Marks an incomplete part of the program. It reports that it was reached and then behaves
+    like its temporary implementation.
+
+    | Parameter | Description |
+    |---|---|
+    | `description` | What has to be done here. A string literal that is not blank; anything else does not compile. |
+    | `stand_in` | Optional. An expression, evaluated when the hole is reached. |
+    | `future` | For `hole_async!`: any future. No runtime is needed. |
+
+    | Call | Returns | Hole type |
+    |---|---|---|
+    | `hole!("…")` | `()`; execution continues | `EmptyEffect` |
+    | `hole!("…", stand_in)` | the stand-in | `Value` |
+    | `hole_async!("…", future)` | a future with the same output | `AsyncValue` |
+
+    A hole has the type of its stand-in, so the code around it type-checks as it will later.
+  </Fragment>
 </SlotByFramework>
 
 ### An empty hole
@@ -111,6 +137,11 @@ import SlotByFramework from '../../components/SlotByFramework.astro'
   <Fragment slot="ruby">
     ```ruby
     hole "validate the incoming data"
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    hole!("validate the incoming data");
     ```
   </Fragment>
 </SlotByFramework>
@@ -135,6 +166,11 @@ Reported, and nothing else happens. Compared to a todo comment it can be inspect
     config = hole "load the configuration from the remote service", { timeout: 5000, retries: 3 }
     ```
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    let config = hole!("load the configuration from the remote service", Settings { timeout: 5000, retries: 3 });
+    ```
+  </Fragment>
 </SlotByFramework>
 
 ### A lazy value
@@ -154,6 +190,14 @@ Reported, and nothing else happens. Compared to a todo comment it can be inspect
     ```ruby
     api_key = hole("read the API key from the secrets manager") { ENV.fetch("API_KEY", "") }
     ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    let api_key = hole!("read the API key from the secrets manager", env::var("API_KEY").unwrap_or_default());
+    ```
+
+    The stand-in is evaluated when the hole is reached, after the hole was reported. Rust needs no
+    closure for that.
   </Fragment>
 </SlotByFramework>
 
@@ -190,6 +234,14 @@ Combine it with a fake data library to get values that differ from run to run.
     Asynchronous means `Thread` in Ruby. Holey reports when the thread starts and when it
     completes or fails.
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    let payment = hole_async!("charge the card", gateway.charge(&order)).await;
+    ```
+
+    `hole_async!` wraps any future. Holey reports when it starts and when it completes, or that it
+    was dropped before it completed.
+  </Fragment>
 </SlotByFramework>
 
 ### Nested holes
@@ -208,6 +260,11 @@ Combine it with a fake data library to get values that differ from run to run.
   <Fragment slot="ruby">
     ```ruby
     shipping = hole("calculate the shipping costs") { base_fee + hole("add the surcharge for bulky items", 0) }
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    let shipping = hole!("calculate the shipping costs", base_fee + hole!("add the surcharge for bulky items", 0.0));
     ```
   </Fragment>
 </SlotByFramework>
@@ -258,6 +315,20 @@ Combine it with a fake data library to get values that differ from run to run.
 
     `raise NotImplementedError, "…"` is equivalent for the tools, but is not reported at runtime
     before it is raised.
+  </Fragment>
+  <Fragment slot="rust">
+    ## `todo!`
+
+    Holey adds no macro for missing implementations: `todo!` and `unimplemented!` are part of
+    Rust. The checklist reports both as `HOLEY0501`.
+
+    ```rust
+    fn refund(order: &Order) -> f64 {
+        todo!("calculate the refund for a returned order")
+    }
+    ```
+
+    They panic when they are reached and are not reported at runtime before that.
   </Fragment>
 </SlotByFramework>
 
@@ -324,6 +395,29 @@ Combine it with a fake data library to get values that differ from run to run.
     | `Holey.holes.register("holes.json")` | Makes statically known holes available, e.g. the output of `holey --format manifest`. |
     | `Holey.holes.list` | Every known hole and how often it was reached. |
   </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    use holey::{Config, Mode};
+
+    holey::configure(Config {
+        reporters: Some(vec![holey::console_reporter(true)]),
+        mode: Some(Mode::Development),
+        strict: false,
+    });
+    ```
+
+    | Field | Default | Description |
+    |---|---|---|
+    | `reporters` | `None`: the console reporter | `Some` replaces all reporters. `Some(vec![])` silences Holey. |
+    | `mode` | `None`: `HOLEY_MODE`, otherwise how the crate with the hole was compiled | In release mode the console reporter warns. |
+    | `strict` | `false` | Reaching any hole panics. |
+
+    | Function | Description |
+    |---|---|
+    | `holey::holes::subscribe(\|event\| …)` | Adds a reporter. Returns a `Subscription`; `remove()` takes it out again. |
+    | `holey::holes::list()` | Every hole that ran, and how often. |
+    | `holey::memory_reporter()` | Collects events, for tests. |
+  </Fragment>
 </SlotByFramework>
 
 ## Reporters
@@ -361,6 +455,15 @@ Reporting is not logging: logging tells you what Holey does internally.
     Holey.holes.use do |event|
       show_toast "Not finished yet: #{event.information.description}" if event.type == "HoleEncountered"
     end
+    ```
+  </Fragment>
+  <Fragment slot="rust">
+    ```rust
+    holey::holes::subscribe(|event| {
+        if event.name() == "HoleEncountered" {
+            show_toast(&format!("Not finished yet: {}", event.information().description));
+        }
+    });
     ```
   </Fragment>
 </SlotByFramework>
@@ -415,6 +518,19 @@ What Holey knows about a hole, at compile time and at runtime.
 
     Ruby has no static types, so `expressionType` and `returnType` are not available.
   </Fragment>
+  <Fragment slot="rust">
+    | Field | Description | Known from |
+    |---|---|---|
+    | `hole_type` | the kind of hole, e.g. `Value` | the macro |
+    | `description` | the description | source |
+    | `file_path`, `line_number`, `column_number` | where the hole is written (1-based) | `file!`, `line!`, `column!` at compile time |
+    | `module` | the module the hole is in | `module_path!` |
+    | `expression` | source text of the stand-in | the macro |
+    | `debug_build` | whether the crate with the hole was compiled with debug assertions | the compiler |
+
+    Nothing is read from a stack trace. The type of the stand-in is checked by the compiler but is
+    not part of the hole information.
+  </Fragment>
 </SlotByFramework>
 
 ## Extensions
@@ -458,5 +574,17 @@ An extension is a temporary implementation that receives the hole it is filling.
 
     `prompt` and `choose` are methods of the hole a block receives; see
     [Interactive holes](/interactive-holes/).
+  </Fragment>
+  <Fragment slot="rust">
+    Extensions are not built for Rust yet. A stand-in is an ordinary expression, so a function
+    of your own does the same job:
+
+    ```rust
+    fn fake_user() -> User {
+        User { id: 1, name: "Ada".into() }
+    }
+
+    let user = hole!("load the user", fake_user());
+    ```
   </Fragment>
 </SlotByFramework>

@@ -22,4 +22,8 @@ const has = (id: string) => Astro.slots.has(id)
     <p class="sr-only">In Ruby:</p>
     {has('ruby') ? <slot name="ruby" /> : <p><em>Not available for Ruby yet.</em></p>}
   </div>
+  <div data-fw="rust">
+    <p class="sr-only">In Rust:</p>
+    {has('rust') ? <slot name="rust" /> : <p><em>Not available for Rust yet.</em></p>}
+  </div>
 </div>
