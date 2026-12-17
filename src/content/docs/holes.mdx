@@ -11,8 +11,16 @@ deliberately left open. Holey does not invent a new notation for most of them â€
 blanks you already write and makes sure they are not forgotten.
 
 <MarginNote label="Why these numbers">
-The digits of a code borrow their meaning from HTTP status codes: 206 *Partial Content*,
-307 *Temporary Redirect*, 308 *Permanent Redirect*, 501 *Not Implemented*.
+  The digits of a code are HTTP status codes, and mean here what they mean there.
+
+  - [206 Partial Content](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/206)
+    It works, and it is only a part.
+  - [307 Temporary Redirect](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307)
+    Look elsewhere for now: the tag says where.
+  - [308 Permanent Redirect](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/308)
+    Nobody has decided, so it stays.
+  - [501 Not Implemented](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/501)
+    The request is understood, the answer is not written.
 </MarginNote>
 
 | Kind | Runs? | Code | Development | Release |
@@ -51,14 +59,12 @@ The digits of a code borrow their meaning from HTTP status codes: 206 *Partial C
   </Fragment>
 </SlotByFramework>
 
-<MarginNote label="What counts">
-The keyword has to be the first word of the comment. `// this is not a TODO` is not a hole,
-and neither is a commented-out hole.
-</MarginNote>
-
 Nothing about a todo comment is specific to Holey, which is the point: existing code and
 existing tools keep working. Holey reports each one as a **warning**, because nobody has decided
 yet what should happen with it.
+
+The keyword has to be the first word of the comment. `// this is not a TODO` is not a hole,
+and neither is a commented-out hole.
 
 ## Hole comment
 
