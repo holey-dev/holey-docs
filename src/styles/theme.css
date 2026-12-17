@@ -450,7 +450,7 @@ starlight-theme-select select { font-size: 0.8125rem; }
   :root:has(.hero) .top-search { display: none; }
   /* Without a table of contents beside it, the search scrolls away with the page. */
   :root:not(:has(.right-sidebar-container)) .top-search { position: absolute; }
-  :root:not(:has(.right-sidebar-container)) .content-panel:first-child h1 { padding-inline-end: 14rem; }
+  :root:not(:has(.right-sidebar-container), :has(.hero)) .content-panel:first-child h1 { padding-inline-end: 14rem; }
   /* With one, the table of contents starts below the search. */
   .right-sidebar-panel { padding-top: 4.5rem; }
 }
