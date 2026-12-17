@@ -10,6 +10,8 @@ import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
   <span class="site-footer-right">
     <a href="/concepts/hole-driven-development/">Concept</a>
     <a href="/concepts/specification/">Specification</a>
+    <a href={`/${Astro.locals.starlightRoute.entry.id || 'index'}.md`} title="This page as Markdown, for language models and agents">Markdown</a>
+    <a href="/llms.txt">llms.txt</a>
     <ThemeSelect />
   </span>
 </div>

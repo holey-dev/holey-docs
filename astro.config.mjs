@@ -1,18 +1,28 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightLlmsTxt from 'starlight-llms-txt';
+import llmsIndex from './integrations/llms-index.mjs';
 
 // https://astro.build/config
 export default defineConfig({
+	site: 'https://holey.dev',
 	integrations: [
 		starlight({
 			title: 'Holey',
+			plugins: [
+				starlightLlmsTxt({
+					// Controls that only make sense with a pointer are left out of the Markdown.
+					customSelectors: { all: ['.fw-switch', '.language-picker', '.framework-select-wrapper', '.sl-anchor-link', '.tk-map', '.pg-bar'] },
+				}),
+			],
 			description: 'Hole-Driven Development: write incomplete, but executable and evolvable software.',
 			favicon: '/favicon.png',
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/bemayr/holey-docs' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/holey-dev/holey-docs' },
 			],
 			components: {
+				Head: './src/components/Head.astro',
 				Sidebar: './src/components/CustomSidebar.astro',
 				Hero: './src/components/Hero.astro',
 				Header: './src/components/Header.astro',
@@ -111,5 +121,6 @@ export default defineConfig({
 				},
 			],
 		}),
+		llmsIndex(),
 	],
 });

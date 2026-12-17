@@ -1,6 +1,8 @@
 ---
 import { frameworks } from './frameworks'
 const has = (id: string) => Astro.slots.has(id)
+// The hidden label before each variant names its language for screen readers and for
+// the Markdown versions of a page, where all variants stand below each other.
 ---
 <div data-slot-by-framework>
   <div class="fw-switch not-content" role="group" aria-label="Language">
@@ -9,12 +11,15 @@ const has = (id: string) => Astro.slots.has(id)
     ))}
   </div>
   <div data-fw="typescript">
+    <p class="sr-only">In TypeScript:</p>
     {has('typescript') ? <slot name="typescript" /> : <p><em>Not available for TypeScript yet.</em></p>}
   </div>
   <div data-fw="csharp">
+    <p class="sr-only">In C#:</p>
     {has('csharp') ? <slot name="csharp" /> : <p><em>Not available for C# yet.</em></p>}
   </div>
   <div data-fw="ruby">
+    <p class="sr-only">In Ruby:</p>
     {has('ruby') ? <slot name="ruby" /> : <p><em>Not available for Ruby yet.</em></p>}
   </div>
 </div>

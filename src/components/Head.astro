@@ -1,0 +1,64 @@
+---
+// What search engines, link previews and agents read about a page, on top of
+// Starlight's own tags: the Markdown version, llms.txt, a preview image and JSON-LD.
+import Default from '@astrojs/starlight/components/Head.astro'
+
+const { entry } = Astro.locals.starlightRoute
+const site = Astro.site!
+// Starlight gives the start page an empty id.
+const id = entry.id || 'index'
+const isHome = id === 'index'
+const page = new URL(isHome ? '/' : `/${id}/`, site).href
+const markdown = new URL(`/${id}.md`, site).href
+const description = entry.data.description ?? entry.data.hero?.tagline
+const image = new URL('/og.png', site).href
+
+const project = {
+  '@type': 'Organization',
+  '@id': `${site.href}#holey`,
+  name: 'Holey',
+  url: site.href,
+  logo: new URL('/favicon.png', site).href,
+  sameAs: ['https://github.com/holey-dev'],
+}
+const graph = isHome
+  ? [
+      project,
+      { '@type': 'WebSite', '@id': `${site.href}#site`, url: site.href, name: 'Holey', description, inLanguage: 'en', publisher: { '@id': project['@id'] } },
+      {
+        '@type': 'SoftwareSourceCode',
+        name: 'Holey',
+        description: 'Libraries and tools for Hole-Driven Development: mark what is unfinished as a hole, keep the program running, and list what is left.',
+        url: site.href,
+        codeRepository: 'https://github.com/holey-dev',
+        programmingLanguage: ['TypeScript', 'JavaScript', 'C#', 'Ruby', 'Rust', 'HTML', 'CSS'],
+        license: 'https://opensource.org/licenses/MIT',
+        publisher: { '@id': project['@id'] },
+      },
+    ]
+  : [
+      {
+        '@type': 'TechArticle',
+        headline: entry.data.title,
+        description,
+        url: page,
+        mainEntityOfPage: page,
+        image,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', '@id': `${site.href}#site`, url: site.href, name: 'Holey' },
+        publisher: project,
+        encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: markdown },
+      },
+    ]
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+---
+
+<Default />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Holey, with a Monstera leaf as its o: Leave holes on purpose." />
+<meta name="twitter:image" content={image} />
+<link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />
+<link rel="alternate" type="text/plain" href={new URL('/llms.txt', site).href} title="llms.txt: all pages for language models" />
+<script is:inline type="application/ld+json" set:html={jsonLd} />

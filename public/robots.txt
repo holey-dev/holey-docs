@@ -1,0 +1,6 @@
+# Everything here is documentation and may be read by people, search engines and agents.
+# A Markdown version of every page is listed in https://holey.dev/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://holey.dev/sitemap-index.xml
