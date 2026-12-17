@@ -167,3 +167,26 @@ Checkout.cs(7,20): warning HOLEY0206: ◌ calculate shipping for the chosen carr
     0 Error(s)`,
   },
 ]
+
+/** The program of the playground: compiled and run in the browser. */
+export const playground = `using Holey;
+
+// TODO: load the cart of the customer
+var cart = new[] { new Item("Monstera deliciosa", 32m), new Item("Clay pot", 12.5m) };
+
+Hole.Todo("validate the cart");
+
+var subtotal = cart.Sum(item => item.Price);
+var taxRate = Hole.Todo("read the tax rate for the customer's country", 0.2m);
+var shipping = await Hole.Todo("ask the carrier for the price", Task.FromResult(4.9m));
+
+Console.WriteLine($"Total: {subtotal * (1 + taxRate) + shipping:0.00}");
+
+// TODO [Idea]: offer a refund in store credit
+Console.WriteLine($"Refund: {Refund(cart[0])}");
+
+static decimal Refund(Item item) =>
+    throw new NotImplementedException("calculate the refund for a returned order");
+
+record Item(string Name, decimal Price);
+`

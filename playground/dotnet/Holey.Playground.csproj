@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The C# playground of holey.dev: Roslyn, the Holey analyzers and the Holey runtime,
+       compiled to WebAssembly. It compiles and runs C# in the browser, off the main thread.
+       Built by scripts/build-dotnet-playground.mjs; Holey comes from NuGet. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DebuggerSupport>false</DebuggerSupport>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <NoWarn>$(NoWarn);CA1416;IL2026;IL2104;RS1041;NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Basic.Reference.Assemblies.Net100" Version="1.8.4" />
+    <!-- The analyzers are used as a library here, not to analyze this project. -->
+    <PackageReference Include="Holey" Version="0.1.0" GeneratePathProperty="true" ExcludeAssets="analyzers" />
+    <Reference Include="Holey.Analyzers" HintPath="$(PkgHoley)/analyzers/dotnet/cs/Holey.Analyzers.dll" />
+  </ItemGroup>
+
+  <!-- Code typed into the playground may call anything in these, so nothing is trimmed from them. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="System.Private.CoreLib" />
+    <TrimmerRootAssembly Include="System.Runtime" />
+    <TrimmerRootAssembly Include="System.Console" />
+    <TrimmerRootAssembly Include="System.Linq" />
+    <TrimmerRootAssembly Include="System.Collections" />
+    <TrimmerRootAssembly Include="Holey" />
+    <TrimmerRootAssembly Include="Holey.Analyzers" />
+  </ItemGroup>
+
+  <!-- The compiler needs Holey as metadata; in the browser an assembly has no file to read it from. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(PkgHoley)/lib/net8.0/Holey.dll" LogicalName="Holey.dll" Visible="false" />
+  </ItemGroup>
+</Project>

@@ -2,8 +2,10 @@
 // A live playground. The code on the left runs in a sandboxed frame on the right,
 // with the real Holey implementation: the `holey` runtime for JavaScript, the
 // <holey-hole> element and its analyzer for HTML, and postcss-holey for CSS.
+// C# is compiled and run by Roslyn and the Holey analyzers on WebAssembly, in a
+// web worker. That is a large download, so it starts only when Run is pressed.
 interface Props {
-  kind: 'js' | 'html' | 'css'
+  kind: 'js' | 'html' | 'css' | 'csharp'
   code: string
   /** For CSS: the markup the stylesheet is applied to. */
   markup?: string
@@ -11,7 +13,8 @@ interface Props {
 }
 
 const { kind, code, markup = '', height = '22rem' } = Astro.props
-const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
+const labels = { js: 'main.js', html: 'index.html', css: 'styles.css', csharp: 'Program.cs' }
+const DOTNET_SIZE = '9 MB'
 ---
 
 <div class="holey-mount playground-mount not-content"><div class="playground" data-playground={kind} style={`--pg-height: ${height}`}>
@@ -22,6 +25,7 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
         <label class="pg-toggle"><input type="checkbox" data-release /> Release build</label>
       )}
       {kind === 'js' && <button type="button" data-run class="pg-run">Run</button>}
+      {kind === 'csharp' && <button type="button" data-run class="pg-run">{`Load .NET and run · ${DOTNET_SIZE}`}</button>}
       <button type="button" data-reset>Reset</button>
     </span>
   </div>
@@ -130,6 +134,69 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
     }
   }
 
+  // One worker with .NET for all C# playgrounds of a page, started on first use.
+  type DotnetResult = {
+    holes: { id: string; severity: Row['severity']; message: string; line: number }[]
+    errors: { id: string; severity: Row['severity']; message: string; line: number }[]
+    isBuilt: boolean
+    output: string
+    failure: string | null
+  }
+  let dotnet: Promise<Worker> | undefined
+  let calls = 0
+  const startDotnet = () =>
+    (dotnet ??= new Promise<Worker>((resolve, reject) => {
+      const worker = new Worker('/playground/dotnet/worker.js', { type: 'module' })
+      worker.addEventListener('error', () => reject(new Error('.NET could not be loaded')), { once: true })
+      worker.addEventListener('message', function first({ data }) {
+        if (data.type === 'ready') resolve(worker)
+        else if (data.type === 'failed') reject(new Error(data.message))
+        else return
+        worker.removeEventListener('message', first)
+      })
+    }).catch((error) => {
+      dotnet = undefined
+      throw error
+    }))
+  const escape = (value: string) => value.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
+  const page = (root: HTMLElement, body: string) => `<!doctype html><html><head>${frameStyle(root)}</head><body>${body}</body></html>`
+
+  async function runCsharp(root: HTMLElement, source: string, release: boolean, frame: HTMLIFrameElement) {
+    const button = root.querySelector<HTMLButtonElement>('[data-run]')!
+    button.disabled = true
+    if (!root.dataset.loaded) frame.srcdoc = page(root, '<pre>Loading .NET and the C# compiler…</pre>')
+    try {
+      const worker = await startDotnet()
+      root.dataset.loaded = 'true'
+      button.textContent = 'Run'
+      const id = ++calls
+      const result = await new Promise<DotnetResult>((resolve) => {
+        worker.addEventListener('message', function answer({ data }) {
+          if (data.type !== 'result' || data.id !== id) return
+          worker.removeEventListener('message', answer)
+          resolve(data.result)
+        })
+        worker.postMessage({ id, code: source, isRelease: release })
+      })
+      render(
+        root,
+        [...result.errors, ...result.holes].map((d) => ({ severity: d.severity, text: d.message.replace(/^◌ /, ''), code: d.id, where: `Ln ${d.line}` }))
+      )
+      const left = result.holes.filter((hole) => hole.severity !== 'info').length
+      const status = result.errors.length > 0
+        ? '<pre class="err">The build failed.</pre>'
+        : !result.isBuilt
+          ? `<pre class="err">The release build failed: ${left} ${left === 1 ? 'hole is' : 'holes are'} left. A release treats them as errors.</pre>`
+          : ''
+      const failure = result.failure ? `<pre class="err">${escape(result.failure)}</pre>` : ''
+      return page(root, `${status}<pre>${escape(result.output)}</pre>${failure}`)
+    } catch (error: any) {
+      return page(root, `<pre class="err">${escape(String(error?.message ?? error))}</pre>`)
+    } finally {
+      button.disabled = false
+    }
+  }
+
   async function runJs(root: HTMLElement, source: string, id: string) {
     const runtime = await text('/playground/holey.js')
     render(root, [])
@@ -160,7 +227,7 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
   function setup(root: HTMLElement) {
     if (root.dataset.ready) return
     root.dataset.ready = 'true'
-    const kind = root.dataset.playground as 'js' | 'html' | 'css'
+    const kind = root.dataset.playground as 'js' | 'html' | 'css' | 'csharp'
     const initial = JSON.parse(root.querySelector('[data-initial]')!.textContent!)
     const editor = root.querySelector<HTMLTextAreaElement>('.pg-editor')!
     const frame = root.querySelector<HTMLIFrameElement>('.pg-frame')!
@@ -172,6 +239,7 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
       let doc: string | null
       if (kind === 'html') doc = await runHtml(root, editor.value, !!release?.checked)
       else if (kind === 'css') doc = await runCss(root, editor.value, !!release?.checked, initial.markup)
+      else if (kind === 'csharp') doc = await runCsharp(root, editor.value, !!release?.checked, frame)
       else {
         seen.clear()
         doc = await runJs(root, editor.value, id)
@@ -200,7 +268,7 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
 
     let timer: ReturnType<typeof setTimeout>
     editor.addEventListener('input', () => {
-      if (kind === 'js') return
+      if (kind === 'js' || kind === 'csharp') return
       clearTimeout(timer)
       timer = setTimeout(run, 250)
     })
@@ -209,15 +277,21 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
         event.preventDefault()
         editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end')
       }
-      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) run()
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && isLoaded()) run()
     })
-    release?.addEventListener('change', run)
+    // C# waits for Run: nothing of .NET is fetched before that.
+    const isLoaded = () => kind !== 'csharp' || !!root.dataset.loaded
+    release?.addEventListener('change', () => isLoaded() && run())
     root.querySelector('[data-run]')?.addEventListener('click', run)
     root.querySelector('[data-reset]')?.addEventListener('click', () => {
       editor.value = initial.code
-      run()
+      if (isLoaded()) run()
     })
-    run()
+    if (kind === 'csharp') {
+      frame.srcdoc = page(root, '<pre>Nothing is loaded yet. Run downloads .NET and the C# compiler once, then compiles and runs this program in your browser.</pre>')
+      render(root, [])
+      root.querySelector('[data-list]')!.replaceChildren()
+    } else run()
   }
 
   const init = () => document.querySelectorAll<HTMLElement>('[data-playground]').forEach(setup)
@@ -256,6 +330,7 @@ const labels = { js: 'main.js', html: 'index.html', css: 'styles.css' }
     cursor: pointer;
   }
   .pg-actions button:hover { border-color: var(--holey-rose); color: var(--holey-ink); }
+  .pg-actions button:disabled { opacity: 0.55; cursor: progress; }
   .pg-actions .pg-run {
     border: 0;
     font-weight: 700;

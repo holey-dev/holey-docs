@@ -24,5 +24,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # The C# playground needs the Holey package from NuGet. Until it is published this
+      # step fails, and the site is built without the playground.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the C# playground
+        continue-on-error: true
+        run: node scripts/build-dotnet-playground.mjs
+
       - name: Test build website
         run: pnpm build

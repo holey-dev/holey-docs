@@ -1,0 +1,33 @@
+---
+// The C# playground exists only where scripts/build-dotnet-playground.mjs has built it.
+// That needs the Holey package from NuGet; until it is published, a note stands here instead.
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import Playground from './Playground.astro'
+
+interface Props {
+  code: string
+  height?: string
+}
+
+const isBuilt = existsSync(join(process.cwd(), 'public/playground/dotnet/worker.js'))
+---
+
+{
+  isBuilt ? (
+    <>
+      <p>
+        This runs the real thing in your browser: the C# compiler, the analyzers of the <code>Holey</code> package and the
+        Holey runtime, on WebAssembly. Nothing of it is loaded until you press the button; then it downloads about 9 MB
+        once. Tick <strong>Release build</strong> to see what a release does with holes.
+      </p>
+      <Playground kind="csharp" {...Astro.props} />
+      <p>Holes that ask a person need the Sidecar, which does not run here.</p>
+    </>
+  ) : (
+    <p>
+      A playground that compiles and runs C# in your browser is built and waits for the <code>Holey</code> package to be
+      published on NuGet.
+    </p>
+  )
+}

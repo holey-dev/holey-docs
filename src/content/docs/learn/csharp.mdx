@@ -7,12 +7,17 @@ tableOfContents: false
 ---
 
 import Tutorial from '../../../components/Tutorial.astro'
-import { steps } from '../../../tutorials/csharp'
+import DotnetPlayground from '../../../components/DotnetPlayground.astro'
+import { steps, playground } from '../../../tutorials/csharp'
 
 Seven steps from a comment to a release. Use **Next**, the dots, or the arrow keys.
 The diagnostics are what the analyzers of the `Holey` package report in a real build.
 
 <Tutorial steps={steps} lang="csharp" file="Checkout.cs" />
+
+## Try it yourself
+
+<DotnetPlayground code={playground} height="27rem" />
 
 ## Set it up in your project
 
