@@ -5,11 +5,6 @@ import Wordmark from './Wordmark.astro'
 ---
 <div class="sidebar-brand">
   <a href="/" aria-label="Holey, home"><Wordmark /></a>
-  <button type="button" class="search-field" data-search-open>
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
-    <span>Search</span>
-    <kbd>⌘K</kbd>
-  </button>
 </div>
 <FrameworkSelect />
 <Default {...Astro.props}><slot /></Default>
@@ -21,8 +16,9 @@ import Wordmark from './Wordmark.astro'
       display: flex;
       flex-direction: column;
       gap: 1.1rem;
-      padding: 0.5rem 1rem 1rem;
+      padding: 0.6rem 1rem 0.9rem;
     }
   }
   .sidebar-brand a { text-decoration: none; align-self: flex-start; }
+  .sidebar-brand :global(.wordmark) { font-size: 2rem; }
 </style>

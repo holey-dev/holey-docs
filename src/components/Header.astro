@@ -1,6 +1,6 @@
 ---
-// There is no top bar on wide screens: the brand and the search live in the sidebar
-// (or in the hero), the theme switch in the footer. This header only shows on small
+// There is no top bar on wide screens: the brand lives in the sidebar, the search in the
+// top right corner (or in the hero), the theme switch in the footer. This header only shows on small
 // screens, where the menu button needs a place. It always holds the search dialog.
 import Search from '@astrojs/starlight/components/Search.astro'
 import Wordmark from './Wordmark.astro'
@@ -10,6 +10,11 @@ import Wordmark from './Wordmark.astro'
   <a href="/" class="brand" aria-label="Holey, home"><Wordmark /></a>
   <Search />
 </div>
+<button type="button" class="search-field top-search" data-search-open>
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+  <span>Search</span>
+  <kbd>⌘K</kbd>
+</button>
 
 <script is:inline>
   // Any element with data-search-open opens the one search dialog.
@@ -29,6 +34,7 @@ import Wordmark from './Wordmark.astro'
 <style>
   .holey-header { display: flex; align-items: center; gap: 1rem; height: 100%; }
   .brand { text-decoration: none; margin-inline-end: auto; }
+  .brand :global(.wordmark) { font-size: 1.625rem; }
   @media (min-width: 50rem) {
     .brand { display: none; }
     .holey-header :global(site-search > button) { display: none; }

@@ -428,3 +428,33 @@ starlight-theme-select select { font-size: 0.8125rem; }
     border-bottom-color: var(--holey-line);
   }
 }
+
+/* Nothing may be wider than the screen: a phone would zoom the whole page out to fit it. */
+@media (max-width: 49.999rem) {
+  .sl-markdown-content table { display: block; max-width: 100%; overflow-x: auto; }
+}
+:root:has(.hero) .main-frame { overflow-x: clip; }
+
+/* ── Sub-pages on wide screens: the search sits in the top right corner ── */
+.top-search { display: none; }
+@media (min-width: 50rem) {
+  .top-search {
+    display: flex;
+    position: fixed;
+    z-index: 5;
+    top: 1.1rem;
+    inset-inline-end: 1.5rem;
+    width: 13rem;
+  }
+  /* The start page has its search in the hero. */
+  :root:has(.hero) .top-search { display: none; }
+  /* Without a table of contents beside it, the search scrolls away with the page. */
+  :root:not(:has(.right-sidebar-container)) .top-search { position: absolute; }
+  :root:not(:has(.right-sidebar-container)) .content-panel:first-child h1 { padding-inline-end: 14rem; }
+  /* With one, the table of contents starts below the search. */
+  .right-sidebar-panel { padding-top: 4.5rem; }
+}
+/* Between the two layouts the table of contents is a bar at the top; the search shares its row. */
+@media (min-width: 50rem) and (max-width: 71.999rem) {
+  .top-search { top: 0.4rem; width: 11rem; padding-block: 0.35rem; }
+}
