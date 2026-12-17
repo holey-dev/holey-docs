@@ -3,6 +3,13 @@ import Default from '@astrojs/starlight/components/Footer.astro'
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
 ---
 
+{/* Sub-pages on wide screens: the search stays at the bottom of the window, as wide as the text. */}
+<button type="button" class="search-field bottom-search not-content" data-search-open>
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+  <span>Search the docs</span>
+  <kbd>⌘K</kbd>
+</button>
+
 <Default><slot /></Default>
 
 <div class="site-footer not-content">
@@ -22,6 +29,20 @@ import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
 </script>
 
 <style>
+  .bottom-search { display: none; }
+  @media (min-width: 50rem) {
+    .bottom-search {
+      display: flex;
+      position: sticky;
+      z-index: 4;
+      bottom: 1rem;
+      margin-top: 3rem;
+      padding-block: 0.65rem;
+      box-shadow: 0 6px 24px -10px color-mix(in srgb, var(--holey-ink) 35%, transparent);
+    }
+    /* The start page has its search in the hero. */
+    :global(:root:has(.hero)) .bottom-search { display: none; }
+  }
   .site-footer {
     display: flex;
     flex-wrap: wrap;
