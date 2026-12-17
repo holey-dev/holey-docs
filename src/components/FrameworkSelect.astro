@@ -3,7 +3,7 @@ import { frameworks } from './frameworks'
 ---
 <div class="framework-select-wrapper">
   <label for="framework-select" class="framework-select-label">Language</label>
-  <select id="framework-select" class="framework-select">
+  <select id="framework-select" name="framework" class="framework-select">
     {frameworks.map(fw => (
       <option value={fw.id}>{fw.label}</option>
     ))}

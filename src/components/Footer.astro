@@ -16,6 +16,11 @@ import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
   </span>
 </div>
 
+<script is:inline>
+  // Starlight's theme select has neither a name nor an id, which browsers flag for form fields.
+  document.querySelectorAll('starlight-theme-select select').forEach((select) => (select.name = 'theme'))
+</script>
+
 <style>
   .site-footer {
     display: flex;

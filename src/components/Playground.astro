@@ -22,7 +22,7 @@ const DOTNET_SIZE = '9 MB'
     <span class="pg-file">{labels[kind]}</span>
     <span class="pg-actions">
       {kind !== 'js' && (
-        <label class="pg-toggle"><input type="checkbox" data-release /> Release build</label>
+        <label class="pg-toggle"><input type="checkbox" name="release" data-release /> Release build</label>
       )}
       {kind === 'js' && <button type="button" data-run class="pg-run">Run</button>}
       {kind === 'csharp' && <button type="button" data-run class="pg-run">{`Load .NET and run · ${DOTNET_SIZE}`}</button>}
@@ -30,7 +30,7 @@ const DOTNET_SIZE = '9 MB'
     </span>
   </div>
   <div class="pg-body">
-    <textarea class="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={`Editable ${labels[kind]}`}>{code}</textarea>
+    <textarea class="pg-editor" name="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={`Editable ${labels[kind]}`}>{code}</textarea>
     <div class="pg-side">
       <iframe class="pg-frame" sandbox="allow-scripts allow-forms" title="Result"></iframe>
       {kind === 'css' && <pre class="pg-compiled" data-compiled aria-label="Compiled CSS"></pre>}
