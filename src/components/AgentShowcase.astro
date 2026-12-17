@@ -1,0 +1,287 @@
+---
+// What an agent does with holes: on the left a conversation in which the agent
+// leaves holes in the code it writes, on the right the list a plugin keeps of what
+// the conversation left open. Answering the decision writes the next prompt.
+import { codeToHtml } from 'shiki'
+import { CODE_THEMES } from './code-utils'
+import { agentIcons } from './brand-icons'
+
+const code = `export function shipping(cart: Cart): number {
+  const carrier = hole("carrier abroad", "post");
+  return ratesOf(carrier).perParcel;
+}
+
+function ratesOf(carrier: string): Rates {
+  return hole("shipping rates", { perParcel: 4.9 });
+}`
+
+const marks = ['"carrier abroad"', '"shipping rates"']
+const lines = code.split('\n')
+const html = await codeToHtml(code, {
+  lang: 'typescript',
+  themes: CODE_THEMES,
+  decorations: marks.map((mark) => {
+    const line = lines.findIndex((one) => one.includes(mark))
+    const character = lines[line].indexOf(mark)
+    return {
+      start: { line, character },
+      end: { line, character: character + mark.length },
+      properties: { class: 'ag-mark' },
+    }
+  }),
+})
+
+const question = 'Which carrier ships abroad?'
+const options = ['Post', 'DHL']
+
+const agents = agentIcons
+---
+
+<div class="agents not-content holey-mount" data-agents>
+  <div class="ag-layout">
+    <div class="ag-chat">
+      <header><span>Conversation</span><span>with the Holey skill</span></header>
+      <div class="ag-turns">
+        <div class="ag-turn is-you">
+          <span class="holey-label">You</span>
+          <p>Add shipping to the checkout.</p>
+        </div>
+        <div class="ag-turn">
+          <span class="holey-label">Agent</span>
+          <p>Shipping is in, and the checkout runs. Two things I could not know, so I left holes instead of guessing:</p>
+          <div class="ag-code holey-code" set:html={html} />
+          <p>Which carrier ships abroad is your decision. The rates depend on it.</p>
+        </div>
+        <div class="ag-turn is-you" data-answer hidden>
+          <span class="holey-label">You</span>
+          <p data-answer-text></p>
+        </div>
+      </div>
+      <div class="ag-input" data-input>
+        <span data-input-text>Answer in the list, and your prompt is written here.</span>
+        <button type="button" data-send hidden>Send</button>
+      </div>
+    </div>
+
+    <div class="ag-pane">
+      <header><span>Holey</span><span data-count>1 needs you · 2 open</span></header>
+
+      <div class="ag-group" data-needs>
+        <span class="holey-label">Needs you</span>
+        <div class="ag-hole is-decision">
+          <span class="ag-sign" aria-hidden="true">◆</span>
+          <span class="ag-title">{question}</span>
+          <span class="ag-kind">decision</span>
+          <p>The agent used "post" as a stand-in.</p>
+          <div class="ag-options">
+            <span>Decide now</span>
+            {options.map((option) => (
+              <button type="button" data-option={option}>{option}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="ag-group">
+        <span class="holey-label">Open</span>
+        <div class="ag-hole">
+          <span class="ag-sign" aria-hidden="true">◌</span>
+          <span class="ag-title">Read the shipping rates</span>
+          <span class="ag-kind">task</span>
+          <p data-waits>Waits for: {question}</p>
+        </div>
+        <div class="ag-hole">
+          <span class="ag-sign" aria-hidden="true">○</span>
+          <span class="ag-title">Is shipping taxed?</span>
+          <span class="ag-kind">to check</span>
+        </div>
+      </div>
+
+      <div class="ag-group" data-closed hidden>
+        <span class="holey-label">Recently closed</span>
+        <div class="ag-hole is-closed">
+          <span class="ag-sign" aria-hidden="true">✓</span>
+          <span class="ag-title">{question}</span>
+          <span class="ag-kind" data-closed-with></span>
+        </div>
+      </div>
+
+      <button type="button" class="ag-reset" data-reset hidden>Start over</button>
+    </div>
+  </div>
+
+  <ul class="ag-list">
+    {agents.map((agent) => (
+      <li>
+        <a href={agent.href}>
+          <svg viewBox="0 0 24 24" fill={agent.color} aria-hidden="true"><path d={agent.path} /></svg>
+          <span>{agent.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script is:inline define:vars={{ question }}>
+  ;(() => {
+    function init() {
+      document.querySelectorAll('[data-agents]').forEach((root) => {
+        if (root.dataset.ready) return
+        root.dataset.ready = 'true'
+        const one = (selector) => root.querySelector(selector)
+        const idle = one('[data-input-text]').textContent
+        let prompt = ''
+
+        function show(state) {
+          one('[data-needs]').hidden = state !== 'open'
+          one('[data-closed]').hidden = state === 'open'
+          one('[data-reset]').hidden = state === 'open'
+          one('[data-waits]').hidden = state !== 'open'
+          one('[data-send]').hidden = state !== 'written'
+          one('[data-answer]').hidden = state !== 'sent'
+          one('[data-input]').classList.toggle('is-written', state === 'written')
+          one('[data-count]').textContent = state === 'open' ? '1 needs you · 2 open' : '0 need you · 2 open'
+          one('[data-input-text]').textContent = state === 'written' ? prompt : state === 'sent' ? 'The agent goes on with the rates.' : idle
+        }
+
+        root.querySelectorAll('[data-option]').forEach((button) => {
+          button.addEventListener('click', () => {
+            prompt = `I've decided: ${button.dataset.option}\nThat settles: ${question}`
+            one('[data-closed-with]').textContent = button.dataset.option
+            one('[data-answer-text]').textContent = prompt
+            show('written')
+          })
+        })
+        one('[data-send]').addEventListener('click', () => show('sent'))
+        one('[data-reset]').addEventListener('click', () => show('open'))
+      })
+    }
+    init()
+    document.addEventListener('astro:page-load', init)
+  })()
+</script>
+
+<style>
+  .ag-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    border: 1px solid var(--holey-line);
+    border-radius: var(--holey-radius);
+    background: var(--holey-surface);
+    overflow: clip;
+  }
+  @media (max-width: 50rem) {
+    .ag-layout { grid-template-columns: minmax(0, 1fr); }
+    .ag-layout .ag-pane { border-inline-start: 0; border-top: 1px solid var(--holey-line); }
+  }
+
+  .ag-chat, .ag-pane { display: flex; flex-direction: column; min-width: 0; }
+  .ag-pane {
+    border-inline-start: 1px solid var(--holey-line);
+    background: color-mix(in srgb, var(--holey-raised) 45%, var(--holey-bg));
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--holey-line);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.75rem;
+    color: var(--holey-muted);
+  }
+  header span:last-child { color: var(--holey-faint); }
+
+  .ag-turns { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem 1rem; flex: 1; }
+  .ag-turn { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ag-turn[hidden] { display: none; }
+  .ag-turn p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--holey-ink); white-space: pre-line; }
+  .ag-turn.is-you p {
+    align-self: flex-start;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--holey-ink) 6%, transparent);
+  }
+  .ag-code {
+    border: 1px solid var(--holey-line);
+    border-radius: 10px;
+    overflow: auto;
+    font-size: 0.75rem;
+    scrollbar-width: thin;
+  }
+  .ag-code :global(pre) { margin: 0; padding: 0.75rem 0.9rem; background: transparent !important; }
+  .ag-code :global(.ag-mark) {
+    text-decoration: underline wavy var(--holey-leaf);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+  }
+
+  .ag-input {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 1rem 1rem;
+    padding: 0.6rem 0.75rem;
+    min-height: 3.4rem;
+    border: 1px solid var(--holey-line-strong);
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    color: var(--holey-faint);
+    white-space: pre-line;
+  }
+  .ag-input.is-written { color: var(--holey-ink); border-color: var(--holey-rose); }
+  .ag-input button, .ag-options button, .ag-reset {
+    border: 1px solid var(--holey-line-strong);
+    border-radius: 999px;
+    background: var(--holey-surface);
+    color: var(--holey-ink);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.2rem 0.75rem;
+    cursor: pointer;
+  }
+  .ag-input button { background: var(--holey-ink); border-color: var(--holey-ink); color: var(--holey-bg); }
+  .ag-options button:hover, .ag-reset:hover { border-color: var(--holey-rose); }
+  .agents button:focus-visible { outline: 2px solid var(--holey-rose); outline-offset: 2px; }
+
+  .ag-group { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.9rem 1rem 0.2rem; }
+  .ag-group[hidden] { display: none; }
+  .ag-hole {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    column-gap: 0.4rem;
+    row-gap: 0.25rem;
+    align-items: baseline;
+    font-size: 0.8125rem;
+  }
+  .ag-sign { color: var(--holey-leaf); }
+  .is-decision .ag-sign { color: var(--holey-rose); }
+  .ag-title { color: var(--holey-ink); font-weight: 500; }
+  .ag-kind { font-family: var(--__sl-font-mono); font-size: 0.6875rem; color: var(--holey-faint); text-align: end; }
+  .ag-hole p, .ag-options { grid-column: 2 / -1; margin: 0; font-size: 0.75rem; color: var(--holey-muted); }
+  .ag-hole p[hidden] { display: none; }
+  .ag-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
+  .is-closed .ag-title { color: var(--holey-muted); font-weight: 400; }
+  .ag-reset { align-self: flex-start; margin: 0.9rem 1rem 1rem; }
+  .ag-reset[hidden] { display: none; }
+
+  .ag-list { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+  .ag-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem 0.4rem 0.6rem;
+    border: 1px solid var(--holey-line-strong);
+    border-radius: 999px;
+    background: var(--holey-surface);
+    color: var(--holey-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .ag-list a:hover { border-color: var(--holey-rose); }
+  .ag-list svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+</style>

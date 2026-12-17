@@ -23,6 +23,7 @@ hero:
 import Tutorial from '../../components/Tutorial.astro'
 import { steps as ideaSteps } from '../../tutorials/landing'
 import TechShowcase from '../../components/TechShowcase.astro'
+import AgentShowcase from '../../components/AgentShowcase.astro'
 import OpenHoles from '../../components/OpenHoles.astro'
 import MarginNotes from '../../components/MarginNotes.astro'
 
@@ -52,13 +53,27 @@ import MarginNotes from '../../components/MarginNotes.astro'
     { href: '/learn/rust/', text: 'Rust' },
     { href: '/learn/html/', text: 'HTML' },
     { href: '/learn/css/', text: 'CSS' },
-    { href: '/agents/', text: 'Coding agents', note: 'A skill and plugins.' },
     { href: '/concepts/specification/', text: 'Specification', note: 'Bring Holey to another language.' },
   ]} />
 </section>
 
 <section class="holey-section">
-  <span class="holey-label">03 — What is left</span>
+  <span class="holey-label">03 — Coding agents</span>
+  <h2>An agent that leaves holes instead of guessing.</h2>
+  <p class="holey-lede">An agent that does not know an answer tends to invent one. With Holey it writes a program that runs, marks what it could not know, and hands the decisions back to you.</p>
+  <AgentShowcase />
+  <MarginNotes label="Agents" links={[
+    { href: '/agents/', text: 'Holey and coding agents', note: 'Holes in code, holes in conversations.' },
+    { href: '/agents/skill/', text: 'The Holey skill', note: 'One skill for every agent and technology.' },
+    { href: '/claude/', text: 'Claude Code' },
+    { href: '/agents/vscode/', text: 'VS Code' },
+    { href: '/agents/codex/', text: 'Codex' },
+    { href: '/agents/gemini/', text: 'Gemini CLI' },
+  ]} />
+</section>
+
+<section class="holey-section">
+  <span class="holey-label">04 — What is left</span>
   <h2>This project has holes too.</h2>
   <p class="holey-lede">Holey is built the way it asks you to build: what is unfinished is named, listed and visible. This is the list.</p>
   <OpenHoles />
