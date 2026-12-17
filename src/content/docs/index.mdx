@@ -18,6 +18,7 @@ import OpenHoles from '../../components/OpenHoles.astro'
 import MarginNotes from '../../components/MarginNotes.astro'
 
 <section class="holey-section">
+  <span class="holey-label">01 — The idea</span>
   <figure class="holey-quote">
     <blockquote>What runs, the code or the comments?</blockquote>
     <figcaption>Brian Kernighan</figcaption>
@@ -39,7 +40,8 @@ const refund: number = todo("calculate the refund");            // must not run 
 </section>
 
 <section class="holey-section">
-  <h2>How a hole looks where you work</h2>
+  <span class="holey-label">02 — Where holes grow</span>
+  <h2>One idea, many places.</h2>
   <p class="holey-lede">Pick a technology. The code shows its holes, and the list below it is what Holey reports for them.</p>
   <TechShowcase />
   <MarginNotes label="Tutorials" links={[
@@ -55,8 +57,9 @@ const refund: number = todo("calculate the refund");            // must not run 
 </section>
 
 <section class="holey-section">
-  <h2>Holey's own holes</h2>
-  <p class="holey-lede">Holey is unfinished too. This is the list of what is still open.</p>
+  <span class="holey-label">03 — What is left</span>
+  <h2>This project has holes too.</h2>
+  <p class="holey-lede">Holey is built the way it asks you to build: what is unfinished is named, listed and visible. This is the list.</p>
   <OpenHoles />
   <MarginNotes links={[
     { href: '/getting-started/', text: 'Getting started', note: 'Install it and leave a first hole.' },
